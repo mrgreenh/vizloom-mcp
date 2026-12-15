@@ -1,0 +1,39 @@
+{
+  "name": "vizloom",
+  "version": "1.0.3",
+  "description": "Work in Vizloom, the app that turns songs into music videos: build racks, assign templates, organize visuals, look at the result and render it.",
+  "author": {
+    "name": "Vizloom",
+    "url": "https://www.vizloom.com"
+  },
+  "homepage": "https://www.vizloom.com/userguide/ai-assistants",
+  "repository": "https://github.com/mrgreenh/vizloom-mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "music",
+    "video",
+    "vj",
+    "dj",
+    "visuals"
+  ],
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Vizloom",
+    "shortDescription": "Make music videos in Vizloom",
+    "longDescription": "Work in Vizloom, the app that turns songs into music videos: build racks, assign templates, organize visuals, look at the result and render it.",
+    "developerName": "Vizloom",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://www.vizloom.com",
+    "logo": "./icon.png",
+    "defaultPrompt": [
+      "Assign a template to each of my new songs",
+      "Tag the visuals in my library",
+      "Check the drops and breakdowns of the open song"
+    ]
+  }
+}

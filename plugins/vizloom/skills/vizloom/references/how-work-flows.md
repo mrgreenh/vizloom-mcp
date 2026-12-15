@@ -1,0 +1,42 @@
+# How Work Flows Through Vizloom
+
+## A Composition Moves Through Steps
+
+A song in the library is called a **composition** in the app and `song` in the tools. `progressStatus` is the furthest step it reached:
+
+| Status      | What it means                                        | What comes next                                            |
+| ----------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| `Loaded`    | Imported, never analyzed. No tempo, no stems         | `analyze_songs`                                            |
+| `Analyzed`  | Tempo, beat grid and the four stems are there        | The user checks the beat grid, or skips it                 |
+| `Beat Grid` | The user opened the beat grid                        | `open_song` at `Create`                                    |
+| `Create`    | It has been worked on: rack, nodes, preview           | `render_songs`                                             |
+| `Rendered`  | A video was made. It can still be edited and rendered | Nothing has to                                             |
+
+Skipping is not possible: a composition at `Loaded` has nothing to build on. Importing starts the analysis by itself.
+
+**The beat grid matters.** Every animation snaps to it, and a grid that is off makes the whole video feel off. Detection is right most of the time. It cannot be checked by listening through the tools, so for work the user cares about, open the composition at `Beat Grid` and ask the user to confirm.
+
+## What Has to Be Open
+
+- **Any composition, open or not:** reading it, applying a template, collections, names, render settings, rendering, envelopes.
+- **The open composition, at `Create`:** everything that changes the rack, the De-Mixer or the node graphs, and `capture_preview_frames`. Call `open_song` first.
+
+Opening is also how the user follows the work. Before changing something, open the composition it belongs to. After adding visuals, call `reveal_in_library`. After adding or changing tracks, call `reveal_tracks`.
+
+## What Runs in the Background
+
+| Started by                                        | Wait with                           | Until then                                                        |
+| ------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
+| `import_songs`, `analyze_songs`, `reanalyze_songs` | `wait_for` with `what: "analysis"`  | The composition can't be opened past `Analyzed`                   |
+| `import_visuals`, `reload_visual_cache`            | `wait_for` with `what: "visuals"`   | The visual can't be put in a rack, nor a template using it applied |
+| `render_songs`, `render_frames`                    | `wait_for` with `what: "render"`    | Most changes are refused                                          |
+
+An analysis takes from seconds to minutes a song, a render about as long as the song or longer. Don't hold the user's attention for a whole queue: say how long it may take, and offer to come back to it.
+
+## Settings Come From the Collection
+
+Framerate, renders folder, render range, whether videos have audio and the template new songs start with belong to the **collection**. Compositions outside any collection share one set of settings. `set_render_settings` overrides a few of them for one composition. A render needs a destination folder, and a fresh library has none: ask the user for one.
+
+## Keep Reads Small
+
+A rack with all its inputs, or a whole node graph, is long. List first (`list_songs`, `list_tracks` with `includeInputs: false`), then ask for the tracks or the group that matter.
