@@ -84,8 +84,8 @@ function eventStreamMessages(text) {
 
 /**
  * Sends one request to the app and returns its response message, or null when the app
- * can't be reached (closed, the setting off, or a file left by a session that crashed) or
- * gives no answer the bridge can read.
+ * can't be reached (closed, the setting off, or a file left by a session that crashed). An
+ * answer that isn't one to the request becomes an error saying so.
  */
 async function forward(message, isRetry = false) {
   const connection = readConnection()
@@ -110,17 +110,30 @@ async function forward(message, isRetry = false) {
   // A token from before the app restarted, or the switch was turned off and on during the
   // call: by now the file may hold the new one
   if (response.status === 401) return isRetry ? null : forward(message, true)
-  if (!response.ok) return null
-  let messages
+  let messages = []
   try {
     const text = await response.text()
     messages = (response.headers.get('content-type') ?? '').includes('text/event-stream')
       ? eventStreamMessages(text)
       : [JSON.parse(text)]
   } catch {
-    return null
+    // Not JSON, or cut off: there is no answer in it
   }
-  return messages.find((answer) => answer?.id === message.id) ?? null
+  const own = messages.find((answer) => answer?.id === message.id)
+  if (own) return own
+  // What the server refuses before reading the request's id comes without one
+  const reason = messages.find((answer) => answer?.error?.message)?.error.message
+  return {
+    jsonrpc: '2.0',
+    id: message.id,
+    error: {
+      code: -32000,
+      message:
+        `Vizloom did not answer the request (HTTP ${response.status}${reason ? `: ${reason}` : ''}). ` +
+        'It may have been carried out: look at the state of the app before trying again. If this ' +
+        'goes on, ask the user to restart Vizloom.'
+    }
+  }
 }
 
 const result = (id, value) => ({ jsonrpc: '2.0', id, result: value })
@@ -143,8 +156,10 @@ async function answer(message) {
     }
     case 'ping':
       return result(id, {})
-    case 'tools/list':
-      return (await forward(message)) ?? result(id, { tools: bundled.tools })
+    case 'tools/list': {
+      const list = await forward(message)
+      return list?.result ? list : result(id, { tools: bundled.tools })
+    }
     case 'tools/call':
       return (
         (await forward(message)) ??

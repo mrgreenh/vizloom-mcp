@@ -904,10 +904,7 @@
             "type": "number"
           },
           "rendersDestination": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "defaultTemplateId": {
             "type": "string"
