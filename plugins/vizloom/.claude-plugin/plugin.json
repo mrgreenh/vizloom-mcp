@@ -1,7 +1,7 @@
 {
   "name": "vizloom",
   "version": "1.0.3",
-  "description": "Work in Vizloom, the app that turns songs into music videos: build racks, assign templates, organize visuals, look at the result and render it.",
+  "description": "Work in Vizloom, the app that turns songs into music videos: build racks, assign templates, organize visuals, look at the result and render it. Website: https://www.vizloom.com | How to work with AI assistants: https://www.vizloom.com/userguide/ai-assistants",
   "author": {
     "name": "Vizloom",
     "url": "https://www.vizloom.com"
@@ -16,6 +16,8 @@
     "dj",
     "visuals"
   ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://www.vizloom.com/userguide/ai-assistants",
   "mcpServers": {
     "vizloom": {
       "command": "node",

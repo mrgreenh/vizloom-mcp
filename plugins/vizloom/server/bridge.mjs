@@ -22,7 +22,7 @@ const NOT_REACHABLE =
   'settings (the gear button at the top right), then call the tool again.'
 const INSTRUCTIONS =
   'Tools for Vizloom, the desktop app that makes music videos from songs and loops. They act on ' +
-  'the app the user has open, who sees every change. Read the "vizloom" skill before the first ' +
+  'the app the user has open, who sees every change. Read the "vizloom-intro" skill before the first ' +
   'change, and call get_app_state to know what the user is looking at.'
 
 const bundled = JSON.parse(

@@ -5,7 +5,7 @@ description: Gives a random Vizloom template to each song that hasn't been worke
 
 # Assign templates
 
-Gives each song that hasn't reached the **Create** step a template, picked at random. Read the `vizloom` skill first if you haven't in this conversation.
+Gives each song that hasn't reached the **Create** step a template, picked at random. Read the `vizloom-intro` skill first if you haven't in this conversation.
 
 Anything the user says wins over the defaults here: which songs, which templates, how to match them.
 

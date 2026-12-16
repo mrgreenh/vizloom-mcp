@@ -5,7 +5,7 @@ description: Finds images and videos online for the user's Vizloom library, down
 
 # Research visuals online
 
-Needs an online search and a way to download files, which are yours and not Vizloom's. If you have neither, say so and offer a list of places to look instead. Read the `vizloom` skill first if you haven't in this conversation.
+Needs an online search and a way to download files, which are yours and not Vizloom's. If you have neither, say so and offer a list of places to look instead. Read the `vizloom-intro` skill first if you haven't in this conversation.
 
 1. **Ask what they want**, in one message, skipping what they already said: the subject or the mood, images or videos, roughly how many (10 if they don't mind), and where on their computer to keep the files. Vizloom plays the files from where they are, so it should be a folder that stays: suggest `Vizloom Visuals/<theme>` in their Movies or Videos folder.
 2. **Check the library** with `list_library` (`recursive: true`, `search`). If they own something that fits, show it first.

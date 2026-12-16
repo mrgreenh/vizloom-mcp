@@ -1,5 +1,5 @@
 ---
-name: vizloom
+name: vizloom-intro
 description: How to work in Vizloom, the desktop app that turns songs into music videos and VJ loops, through its tools. Use it whenever the user mentions Vizloom, or asks to create, edit, look at or render music visuals in it, to organize its visuals library, templates, songs or collections, or how something in the app works. Also read it when the Vizloom tools are missing or failed to start: it says how to find out why.
 ---
 

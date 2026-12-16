@@ -5,7 +5,7 @@ description: Looks at the visuals in the Vizloom library and gives them the exis
 
 # Tag the visuals
 
-Looks at each visual and gives it the tags **the library already has**. Read the `vizloom` skill first if you haven't in this conversation.
+Looks at each visual and gives it the tags **the library already has**. Read the `vizloom-intro` skill first if you haven't in this conversation.
 
 1. **Tags.** `list_library` returns the library's tags. Read their names: each has to mean something you can see in a picture ("Space", "Red", "Faces"). Leave alone the ones you can't tell from a picture (an event, a person's name, "Favorites", "To review").
 2. **If there are no tags, or too few to be useful,** look at some of the visuals, suggest 5 to 12 tags that would split this library well, and wait for a yes before `create_tag`. Otherwise never make new tags: suggest them at the end.
