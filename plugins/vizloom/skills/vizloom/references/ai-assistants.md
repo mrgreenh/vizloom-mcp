@@ -15,7 +15,7 @@ The assistant can do nearly everything you can do from the interface. Vizloom ha
 
 Open **Settings** (the gear at the top right) and switch on **AI Assistants**. It is off until you do.
 
-Picture: `assets/ai-assistants-settings-switch.jpg`. Open it, or show it, when the user can't find the AI Assistants switch, or asks how to tell that the plugin works. (The AI Assistants switch in the Settings dialog, turned on, with notes saying it is listening on this computer only and that Claude Code connected last)
+Picture: `assets/ai-assistants-settings-switch.jpg`. Open it, or show it, when the user can't find the AI Assistants switch, or asks how to tell that the plugin works. (The AI Assistants switch in the Settings dialog, turned on, with a note saying that Claude Code connected last)
 
 While it is on, assistants running on this computer can reach Vizloom. Nothing is reachable from the internet or from other devices on your network. Vizloom has to be open for an assistant to work in it.
 
