@@ -54,6 +54,8 @@ function readConnection() {
 }
 
 let protocolVersion = SUPPORTED_PROTOCOL_VERSIONS[0]
+// The assistant's app, as it introduced itself
+let clientName = null
 
 /**
  * Sends one request to the app and returns its response message, or null when the app
@@ -70,7 +72,9 @@ async function forward(message) {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         Authorization: `Bearer ${connection.token}`,
-        'MCP-Protocol-Version': protocolVersion
+        'MCP-Protocol-Version': protocolVersion,
+        // So Vizloom's settings can say which assistant last used it
+        ...(clientName && { 'Vizloom-Client': encodeURIComponent(clientName) })
       },
       body: JSON.stringify(message)
     })
@@ -95,6 +99,7 @@ async function answer(message) {
   const { id, method, params } = message
   switch (method) {
     case 'initialize': {
+      clientName = params?.clientInfo?.title || params?.clientInfo?.name || null
       const asked = params?.protocolVersion
       protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(asked)
         ? asked
