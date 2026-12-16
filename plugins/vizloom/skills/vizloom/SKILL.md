@@ -22,7 +22,7 @@ You act on the app the user has open, and they watch it happen. Work like someon
 
 1. `get_app_state`: what is open, what is selected, whether something is running. Call it again whenever the user may have moved on. "This song" is the open one.
 2. Read the reference for the job (the table below). Reading one first is cheaper than undoing.
-3. For a job with anything in it that can't be undone, call `create_checkpoint` once, at the start.
+3. When the request will change anything, call `create_checkpoint` before the first change: once per request, never in the middle of one, so that restoring brings back the state from before it.
 
 ## The rules that matter most
 
@@ -58,7 +58,9 @@ From the user guide, to answer questions and to know what the user sees:
 - [Working with Tracks](references/working-with-tracks.md): Types of tracks, how they reference each other, the track controls, and why their order matters.
 - [Templates](references/templates.md): Save and reuse your creative editor configurations across songs.
 - [Glossary](references/glossary.md): Definitions for core Vizloom concepts and tools.
+- [Keyboard Shortcuts](references/keyboard-shortcuts.md): Master Vizloom with these essential keyboard shortcuts.
 - [Library Settings](references/library-settings.md): Configure your Vizloom Library: pick its database location and relocate missing audio or visual files.
+- [Live Setup](references/live-setup.md): Play your rendered videos in sync with the music at a show: from DJ software, the club's players, a VJ's rig or a live set.
 - [Quick Start Guide](references/quick-start.md): Get up and running with Vizloom in minutes
 - [Visuals Library](references/visuals-library.md): Organize your visuals and templates with folders and tags, then search, filter and sort them.
 

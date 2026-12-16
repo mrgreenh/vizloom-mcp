@@ -91,7 +91,7 @@ Picture: `assets/quick-start-templates-menu.jpg`. Open it, or show it, when the 
 
 Pick the **"House"** template we just imported. This template layers elements of the scene on top of each other according to various elements of the music. This is just one possible stylistic choice of infinite ones, as every template can be reprogrammed in the nodes editors to do wildly different things.
 
-This template will generate a first draft of the song's structure as soon as applied. Where the chart is down, there is a breakdown, a lull in the song (this can include intros and outros). Where it's up, the drums and bass are playing in full swing, and various visuals will be active to represent that energy. If you were to drag around the "sensitivity" slider, you'd see the results varying, effectively providing you with different options. Let's leave it at 0.5, and skip through the track ([arrow keys to skip and space to toggle playback](https://www.vizloom.com/userguide/keyboard-shortcuts)) to hear whether all drops and breakdowns seem to map correctly to what we hear.
+This template will generate a first draft of the song's structure as soon as applied. Where the chart is down, there is a breakdown, a lull in the song (this can include intros and outros). Where it's up, the drums and bass are playing in full swing, and various visuals will be active to represent that energy. If you were to drag around the "sensitivity" slider, you'd see the results varying, effectively providing you with different options. Let's leave it at 0.5, and skip through the track ([arrow keys to skip and space to toggle playback](keyboard-shortcuts.md)) to hear whether all drops and breakdowns seem to map correctly to what we hear.
 
 In this case, I felt the need to only correct two breakdowns, marked with A and B in this image below.
 
@@ -158,7 +158,7 @@ Picture: `assets/quick-start-render-queued-button.jpg`. Open it, or show it, whe
 
 You've learned the basics! Here are some ways to level up:
 
-- **Take your videos to a show** — [Live Setup](https://www.vizloom.com/userguide/live-setup) explains how to play them in sync with the music, whether you DJ from a laptop, on the club's players, with a VJ, or play a live set.
+- **Take your videos to a show** — [Live Setup](live-setup.md) explains how to play them in sync with the music, whether you DJ from a laptop, on the club's players, with a VJ, or play a live set.
 - **Join our [Discord](https://discord.gg/X8UyNRsrbN)** — There's a channel to crowdsource links to visuals, share your work, discuss ideas to improve Vizloom, etc.
 - **Follow [our socials](https://www.vizloom.com/links)** to stay updated on new features
 - **Share your work** — Made a visual DJ set using Vizloom? Send it to info@vizloom.com to get featured!

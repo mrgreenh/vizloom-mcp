@@ -18,7 +18,8 @@ The history holds the user's edits too, and opening a composition or changing ta
 
 `create_checkpoint` copies the state of the whole library. There is only one: making another replaces it.
 
-- Make it **once, at the start** of a job with anything not undoable in it. Never between its steps, or the way back is to the middle of the job.
+- Make it **at the start of each request** from the user that will change anything, before the first change, so that restoring brings back the state from before the request. Not for a request that only reads or looks.
+- **Never in the middle of a request**, or the way back is to the middle of the work. The next request replaces it, once the work of this one is done.
 - `get_checkpoint` says whether there is one and from when. If it is recent and not yours, ask before replacing it: it may be the way back from earlier work.
 - Restoring takes **everything** back, the user's own edits included. Say so, and get a clear yes.
 - It has no media in it. Stems and frames are made again from the source files, if those are still there.

@@ -6,7 +6,7 @@ Some things to ask for:
 
 - "Which of my songs have no template yet? Pick one for each, based on what they sound like."
 - "Tag every visual in this folder by mood and color."
-- "The drop at 2:30 feels flat. Make the kick hit harder there."
+- "Reset the keyframe pickers to their defaults and save the current composition as a template."
 - "Fix the song structure: the breakdown starts too early."
 
 The assistant can do nearly everything you can do from the interface. Vizloom has no AI chat of its own: the assistant runs in its own app, on the plan you have with it.
@@ -70,7 +70,7 @@ The plugin comes with a few commands to start from. Type `/` and pick one, or as
 
 Most of what an assistant changes is one step of the undo history: press **Cmd+Z** (**Ctrl+Z** on Windows) to take it back, as you would with your own edits.
 
-Some changes are out of undo's reach, with or without an assistant: deleting something, applying a template over a rack, saving over a template. Before those, the assistant makes a **checkpoint**, a copy of your whole library's state that it can bring back if you ask. There is one checkpoint at a time, and going back to it also undoes whatever you did since. It doesn't hold media files.
+Some changes are out of undo's reach, with or without an assistant: deleting something, applying a template over a rack, saving over a template. So when you ask for something that changes your library, the assistant first makes a **checkpoint**, a copy of your whole library's state that it can bring back if you ask: you can always go back to how things were before your last request. There is one checkpoint at a time. The next request replaces it, once the work on this one is done. Going back to it also undoes whatever you did since, and it doesn't hold media files.
 
 Your assistant's app will also ask for your permission as it works. How often depends on its own settings.
 

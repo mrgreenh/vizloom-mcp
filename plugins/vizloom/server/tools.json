@@ -4996,7 +4996,7 @@
     {
       "name": "create_checkpoint",
       "title": "Create the checkpoint",
-      "description": "Saves the project, then keeps a copy of the whole library state to go back to: every composition with its rack and node graphs, the visuals library with its folders and tags, the templates and the collections. Call it before any tool marked \"Not undoable\" (deletes, apply_template, saving over a template), and before a long batch of changes. There is only ever one checkpoint: making a new one replaces the previous, so make it at the start of a job, not between its steps. It holds no media files: a visual, stem or render deleted from disk is not brought back by it. On a large library it takes a few seconds and tens of megabytes.",
+      "description": "Saves the project, then keeps a copy of the whole library state to go back to: every composition with its rack and node graphs, the visuals library with its folders and tags, the templates and the collections. Call it at the start of each request from the user that will change anything, before the first change, so that restoring brings back the state from before the request. There is only ever one checkpoint: making a new one replaces the previous, so never make one in the middle of a request, only once the work of the previous request is done. It holds no media files: a visual, stem or render deleted from disk is not brought back by it. On a large library it takes a few seconds and tens of megabytes.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
