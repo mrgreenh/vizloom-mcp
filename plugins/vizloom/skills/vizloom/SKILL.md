@@ -11,7 +11,7 @@ You act on the app the user has open, and they watch it happen. Work like someon
 
 ## If the tools are missing or don't answer
 
-- **A tool says Vizloom is not reachable:** the user has to open Vizloom and switch on **AI Assistants** at the bottom of its settings. Ask, wait, try again.
+- **A tool says Vizloom is not reachable:** the user has to open Vizloom and switch on **AI Assistants** in its settings (the gear at the top right). Ask, wait, try again.
 - **There are no Vizloom tools at all** (nothing named `get_app_state`): either this conversation can't reach the user's computer (chats on the web or on a phone, tasks in the cloud), or Node.js isn't installed there. You can still answer questions from the references below. For the rest, point to [ai-assistants](references/ai-assistants.md).
 - Never edit Vizloom's library files or its database yourself.
 
