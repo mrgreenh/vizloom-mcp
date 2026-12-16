@@ -58,10 +58,36 @@ let protocolVersion = SUPPORTED_PROTOCOL_VERSIONS[0]
 let clientName = null
 
 /**
- * Sends one request to the app and returns its response message, or null when the app
- * can't be reached (closed, the setting off, or a file left by a session that crashed).
+ * The JSON messages of a text/event-stream body. An event's data lines make one message
+ * together, and events without data (the server may open the stream with one) are skipped,
+ * as is any that doesn't parse.
  */
-async function forward(message) {
+function eventStreamMessages(text) {
+  return text
+    .split(/\r?\n\r?\n/)
+    .map((event) =>
+      event
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice('data:'.length).replace(/^ /, ''))
+        .join('\n')
+    )
+    .filter((data) => data.trim())
+    .flatMap((data) => {
+      try {
+        return [JSON.parse(data)]
+      } catch {
+        return []
+      }
+    })
+}
+
+/**
+ * Sends one request to the app and returns its response message, or null when the app
+ * can't be reached (closed, the setting off, or a file left by a session that crashed) or
+ * gives no answer the bridge can read.
+ */
+async function forward(message, isRetry = false) {
   const connection = readConnection()
   if (!connection) return null
   let response
@@ -81,16 +107,20 @@ async function forward(message) {
   } catch {
     return null
   }
-  // A token from before the app restarted: by now the file may hold the new one
-  if (response.status === 401) return null
-  const text = await response.text()
-  const messages = (response.headers.get('content-type') ?? '').includes('text/event-stream')
-    ? text
-        .split(/\r?\n/)
-        .filter((line) => line.startsWith('data:'))
-        .map((line) => JSON.parse(line.slice('data:'.length)))
-    : [JSON.parse(text)]
-  return messages.find((answer) => answer.id === message.id) ?? null
+  // A token from before the app restarted, or the switch was turned off and on during the
+  // call: by now the file may hold the new one
+  if (response.status === 401) return isRetry ? null : forward(message, true)
+  if (!response.ok) return null
+  let messages
+  try {
+    const text = await response.text()
+    messages = (response.headers.get('content-type') ?? '').includes('text/event-stream')
+      ? eventStreamMessages(text)
+      : [JSON.parse(text)]
+  } catch {
+    return null
+  }
+  return messages.find((answer) => answer?.id === message.id) ?? null
 }
 
 const result = (id, value) => ({ jsonrpc: '2.0', id, result: value })
@@ -136,9 +166,20 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })
     return
   }
+  const answerOrError = (request) =>
+    answer(request).catch((error) => ({
+      jsonrpc: '2.0',
+      id: request.id,
+      error: { code: -32603, message: String(error) }
+    }))
   // Notifications (no id) need no answer; neither do answers to requests we never make
-  if (message.id == null || !message.method) return
-  answer(message).then(send, (error) =>
-    send({ jsonrpc: '2.0', id: message.id, error: { code: -32603, message: String(error) } })
-  )
+  const isRequest = (candidate) => candidate?.id != null && Boolean(candidate.method)
+  // A batch (protocol versions up to 2025-03-26): one array of answers, for its requests
+  if (Array.isArray(message)) {
+    const requests = message.filter(isRequest)
+    if (requests.length > 0) Promise.all(requests.map(answerOrError)).then(send)
+    return
+  }
+  if (!isRequest(message)) return
+  answerOrError(message).then(send)
 })
