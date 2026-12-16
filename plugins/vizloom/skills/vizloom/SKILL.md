@@ -1,6 +1,6 @@
 ---
 name: vizloom
-description: How to work in Vizloom, the desktop app that turns songs into music videos and VJ loops, through its tools. Use it whenever the user mentions Vizloom, or asks to create, edit, look at or render music visuals in it, to organize its visuals library, templates, songs or collections, or how something in the app works.
+description: How to work in Vizloom, the desktop app that turns songs into music videos and VJ loops, through its tools. Use it whenever the user mentions Vizloom, or asks to create, edit, look at or render music visuals in it, to organize its visuals library, templates, songs or collections, or how something in the app works. Also read it when the Vizloom tools are missing or failed to start: it says how to find out why.
 ---
 
 # Working in Vizloom
@@ -12,7 +12,10 @@ You act on the app the user has open, and they watch it happen. Work like someon
 ## If the tools are missing or don't answer
 
 - **A tool says Vizloom is not reachable:** the user has to open Vizloom and switch on **AI Assistants** in its settings (the gear at the top right). Ask, wait, try again.
-- **There are no Vizloom tools at all** (nothing named `get_app_state`): either this conversation can't reach the user's computer (chats on the web or on a phone, tasks in the cloud), or Node.js isn't installed there. You can still answer questions from the references below. For the rest, point to [ai-assistants](references/ai-assistants.md).
+- **There are no Vizloom tools at all** (nothing named `get_app_state`): the plugin's server didn't start. Either this conversation can't reach the user's computer (chats on the web or on a phone, tasks in the cloud), or Node.js 18 or later isn't installed there, which the server needs.
+  - If you can run commands on the user's computer, run `node --version`. When Node.js is missing or older than 18, walk the user through installing it: download the version marked **LTS** from https://nodejs.org and run its installer (rather than Homebrew or nvm, so that every app finds it). Then they restart this app and start a new conversation.
+  - If you can't run commands, give the user those same steps, and say this conversation has to run on their computer.
+  - Meanwhile you can answer questions from the references below. For the rest, point to [ai-assistants](references/ai-assistants.md).
 - Never edit Vizloom's library files or its database yourself.
 
 ## How to start

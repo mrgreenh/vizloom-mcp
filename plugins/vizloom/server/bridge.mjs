@@ -8,9 +8,8 @@
 //
 // When Vizloom is closed, or the setting is off, the script keeps answering: it lists the
 // tools from the copy shipped next to it, and answers a call with what to do about it.
-// No dependencies, and nothing that needs a recent Node.js: an assistant's app may pick an old one.
+// No dependencies: Node 18 or later.
 import { readFileSync } from 'node:fs'
-import { request } from 'node:http'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -54,39 +53,6 @@ function readConnection() {
   }
 }
 
-/**
- * POSTs a body to the app. With Node's own http module rather than fetch, which the oldest
- * Node versions an assistant's app may pick lack.
- */
-function post(port, headers, body) {
-  return new Promise((resolve, reject) => {
-    const outgoing = request(
-      {
-        host: '127.0.0.1',
-        port,
-        path: '/mcp',
-        method: 'POST',
-        headers: { ...headers, 'Content-Length': Buffer.byteLength(body) }
-      },
-      (response) => {
-        let text = ''
-        response.setEncoding('utf8')
-        response.on('data', (chunk) => (text += chunk))
-        response.on('error', reject)
-        response.on('end', () =>
-          resolve({
-            status: response.statusCode,
-            contentType: response.headers['content-type'] ?? '',
-            text
-          })
-        )
-      }
-    )
-    outgoing.on('error', reject)
-    outgoing.end(body)
-  })
-}
-
 let protocolVersion = SUPPORTED_PROTOCOL_VERSIONS[0]
 // The assistant's app, as it introduced itself
 let clientName = null
@@ -100,22 +66,25 @@ async function forward(message) {
   if (!connection) return null
   let response
   try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      Authorization: `Bearer ${connection.token}`,
-      'MCP-Protocol-Version': protocolVersion,
-      // So Vizloom's settings can say which assistant last used it
-      ...(clientName && { 'Vizloom-Client': encodeURIComponent(clientName) })
-    }
-    response = await post(connection.port, headers, JSON.stringify(message))
+    response = await fetch(`http://127.0.0.1:${connection.port}/mcp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        Authorization: `Bearer ${connection.token}`,
+        'MCP-Protocol-Version': protocolVersion,
+        // So Vizloom's settings can say which assistant last used it
+        ...(clientName && { 'Vizloom-Client': encodeURIComponent(clientName) })
+      },
+      body: JSON.stringify(message)
+    })
   } catch {
     return null
   }
   // A token from before the app restarted: by now the file may hold the new one
   if (response.status === 401) return null
-  const { text } = response
-  const messages = response.contentType.includes('text/event-stream')
+  const text = await response.text()
+  const messages = (response.headers.get('content-type') ?? '').includes('text/event-stream')
     ? text
         .split(/\r?\n/)
         .filter((line) => line.startsWith('data:'))
