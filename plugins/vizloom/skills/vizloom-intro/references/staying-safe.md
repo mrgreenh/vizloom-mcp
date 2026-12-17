@@ -1,4 +1,4 @@
-# Undo, the Checkpoint and When to Ask
+# Undo, Checkpoints and When to Ask
 
 The description of every tool that changes something ends with how it is taken back. There are three cases:
 
@@ -12,24 +12,28 @@ The description of every tool that changes something ends with how it is taken b
 
 The history holds the user's edits too, and opening a composition or changing tab is a step, as it is for the user. If the user worked while you did, the last step may be theirs. Undo one step at a time and read what comes back.
 
+`get_app_state`, `undo` and `redo` say how many steps there are (`undoSteps`, `redoSteps`). Note the number before a job of many calls, to know how far back its start is. The user's steps since are counted too, and the history keeps the last 200: once at 200, the number says nothing.
+
 **Importing songs and applying a template empty the history.** Nothing done before can be undone afterwards, in any composition. Do them first, not in the middle of other changes.
 
-## The Checkpoint
+## Checkpoints
 
-`create_checkpoint` copies the state of the whole library. There is only one: making another replaces it.
+`create_checkpoint` copies the state of the whole library. The last five are kept: one more deletes the oldest.
 
 - Make it **at the start of each request** from the user that will change anything, before the first change, so that restoring brings back the state from before the request. Not for a request that only reads or looks.
-- **Never in the middle of a request**, or the way back is to the middle of the work. The next request replaces it, once the work of this one is done.
-- `get_checkpoint` says whether there is one and from when. If it is recent and not yours, ask before replacing it: it may be the way back from earlier work.
-- Restoring takes **everything** back, the user's own edits included. Say so, and get a clear yes.
-- It has no media in it. Stems and frames are made again from the source files, if those are still there.
+- **One per request, not one per change**, or five changes push out the checkpoints of earlier requests.
+- **Describe it so that anyone can pick it out of a list**, the user included: what they asked for and what is about to change, with names and numbers. "Before assigning templates to the 12 songs of the Psytrance set", not "Before changes".
+- `list_checkpoints` gives them with their descriptions and times, the most recent first. Each one holds the library as it was **before** what its description says: to take a request back, restore the checkpoint made for it. If more than one could be meant, show the user the list and ask. Times are in UTC: give them in the user's own time.
+- Restoring takes **everything** done since back, later requests and the user's own edits included. Say so, and get a clear yes.
+- The undo history is empty after a restore. If the user may want today's state again, make a checkpoint of it first, unless there are five and the one to restore is the oldest: it would be deleted.
+- It has no media in it. Stems and frames are made again from the source files, if those are still there. Media that came with a template file (.vzlm) is deleted along with its visual, so after a restore that template file has to be imported again: say so before deleting or replacing such a visual.
 
 ## Ask First
 
 - Before deleting anything you didn't create yourself in this conversation, or replacing the media of a visual with a file the user didn't name.
 - Before applying a template to a rack that has tracks.
 - Before starting a render nobody asked for, or replacing a video that exists.
-- Before restoring the checkpoint.
+- Before restoring a checkpoint.
 
 One question for the whole job is better than one per song: list what will change, and wait.
 

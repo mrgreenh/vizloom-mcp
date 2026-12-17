@@ -4,7 +4,7 @@
     {
       "name": "get_app_state",
       "title": "Get app state",
-      "description": "What Vizloom is showing the user right now: the library folder, the license tier, the selected collection, the open composition with its editing step and tab, whether the visuals library or the De-Mixer is open, whether a render or an analysis is running, and whether there is something to undo or redo. Call it first, and again whenever the user may have navigated, before acting on \"this song\" or \"what I am looking at\".",
+      "description": "What Vizloom is showing the user right now: the library folder, the license tier, the selected collection, the open composition with its editing step and tab, whether the visuals library or the De-Mixer is open, whether a render or an analysis is running, and how many steps can be undone (`undoSteps`) and redone (`redoSteps`). Call it first, and again whenever the user may have navigated, before acting on \"this song\" or \"what I am looking at\".",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -216,7 +216,7 @@
     {
       "name": "undo",
       "title": "Undo",
-      "description": "Takes back the last steps of Vizloom's undo history, exactly like Cmd+Z: the history is shared with the user, so a step may be theirs. Every tool whose description says \"Reversed by: undo\" adds exactly one step. The history covers the compositions (racks, nodes, beat grid, names, collections) and, like for the user, opening or closing a composition and changing tab; it does not cover the visuals library, tags or templates. Stops early when there is nothing left. Returns how many steps were taken back and what is open afterwards. Reversed by: redo.",
+      "description": "Takes back the last steps of Vizloom's undo history, exactly like Cmd+Z: the history is shared with the user, so a step may be theirs. Every tool whose description says \"Reversed by: undo\" adds exactly one step. The history covers the compositions (racks, nodes, beat grid, names, collections) and, like for the user, opening or closing a composition and changing tab; it does not cover the visuals library, tags or templates. Stops early when there is nothing left. Returns how many steps were taken back, how many are left to undo and redo, and what is open afterwards. To go back to where a job started, compare `undoSteps` with what get_app_state returned before it: the user's own steps since are counted too, and the history keeps the last 200 steps, so at 200 the number no longer grows. Reversed by: redo.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -503,7 +503,7 @@
     {
       "name": "reanalyze_songs",
       "title": "Analyze compositions again",
-      "description": "Runs the audio analysis again on compositions already analyzed: use it after changing the BPM detection range of a collection, or when the stems are missing. The BPM the user set by hand is DISCARDED and the detected one computed again, and each composition goes back to \"Loaded\" until its analysis ends. The rack and the nodes are kept. `bpmDetectionRange` first gives these compositions a detection range of their own (40 to 300; null goes back to their collection's), as the Analyzed step does. The open composition is refused: close it first. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Runs the audio analysis again on compositions already analyzed: use it after changing the BPM detection range of a collection, or when the stems are missing. The BPM the user set by hand is DISCARDED and the detected one computed again, and each composition goes back to \"Loaded\" until its analysis ends. The rack and the nodes are kept. `bpmDetectionRange` first gives these compositions a detection range of their own (40 to 300; null goes back to their collection's), as the Analyzed step does. The open composition is refused: close it first. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -682,7 +682,7 @@
     {
       "name": "delete_song",
       "title": "Delete compositions",
-      "description": "Deletes compositions from the library: their rack, nodes, beat grid and analysis results. Their stems are deleted from disk when no other composition uses the same audio file (an analysis makes them again); the audio file itself and the videos already rendered are left where they are. The open composition and one being rendered are refused. Ask the user before deleting what you did not create. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Deletes compositions from the library: their rack, nodes, beat grid and analysis results. Their stems are deleted from disk when no other composition uses the same audio file (an analysis makes them again); the audio file itself and the videos already rendered are left where they are. The open composition and one being rendered are refused. Ask the user before deleting what you did not create. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1697,7 +1697,7 @@
     {
       "name": "replace_visual_media",
       "title": "Replace the media of a visual",
-      "description": "Swaps the source file of a visual for another one. The visual stays the same item: it keeps its name, folder, tags and settings, and every composition and template using it shows the new media. The format cannot change: a video takes a video (.mp4, .webm, .mov), a GIF a GIF, an image sequence a folder of numbered images, one of those images, or a single image. Which file to use is the choice of the user: ask when they have not said. For a file that only moved or was renamed use relocate_missing_files, which keeps the visual matching the templates exported before; after this tool they bring in the old media as a visual of its own. Cached frames and thumbnail are replaced, and media that came with a template file (.vzlm) is deleted from the library folder, which a checkpoint does not bring back; other source files are left where they are. The call returns at once: follow the progress with get_visual. If a video or GIF cannot be read, the visual keeps the old one, as `sourceFiles` there shows. Then check that the BPM or beats and the first beat still fit. Refused while the visual is being prepared or a render runs. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Swaps the source file of a visual for another one. The visual stays the same item: it keeps its name, folder, tags and settings, and every composition and template using it shows the new media. The format cannot change: a video takes a video (.mp4, .webm, .mov), a GIF a GIF, an image sequence a folder of numbered images, one of those images, or a single image. Which file to use is the choice of the user: ask when they have not said. For a file that only moved or was renamed use relocate_missing_files, which keeps the visual matching the templates exported before; after this tool they bring in the old media as a visual of its own. Cached frames and thumbnail are replaced, and media that came with a template file (.vzlm) is deleted from the library folder, which a checkpoint does not bring back; other source files are left where they are. The call returns at once: follow the progress with get_visual. If a video or GIF cannot be read, the visual keeps the old one, as `sourceFiles` there shows. Then check that the BPM or beats and the first beat still fit. Refused while the visual is being prepared or a render runs. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1761,7 +1761,7 @@
     {
       "name": "relocate_missing_files",
       "title": "Relocate missing source files",
-      "description": "Points songs and visuals whose files are missing (see list_missing_files) at where the files are now. Ask the user for the place unless they already said it: do not guess it or search the disk for it. Pass either `folder`, to look there for every missing file, or `files`, to give the new path of single items, also when the file was renamed. A file last at /Old/Loops/a.mp4 is found at <folder>/Loops/a.mp4 or <folder>/a.mp4: other sub-folders are not searched, so for files in several places call it once for each. Returns what was relocated, with the path found (check that it is the right one), and what is still missing, with the reason. The frames of relocated visuals are then prepared again: follow the progress with get_visual. To give a visual different media, use replace_visual_media. Refused while a render runs. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Points songs and visuals whose files are missing (see list_missing_files) at where the files are now. Ask the user for the place unless they already said it: do not guess it or search the disk for it. Pass either `folder`, to look there for every missing file, or `files`, to give the new path of single items, also when the file was renamed. A file last at /Old/Loops/a.mp4 is found at <folder>/Loops/a.mp4 or <folder>/a.mp4: other sub-folders are not searched, so for files in several places call it once for each. Returns what was relocated, with the path found (check that it is the right one), and what is still missing, with the reason. The frames of relocated visuals are then prepared again: follow the progress with get_visual. To give a visual different media, use replace_visual_media. Refused while a render runs. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1817,7 +1817,7 @@
     {
       "name": "delete_visual",
       "title": "Delete visuals",
-      "description": "Removes visuals from the library. Tracks of compositions and templates that used them are left without a visual: `usedByTemplates` and `usedBySongs` list, for each, the templates and compositions that still point at it. The cached frames and the thumbnail are deleted from disk. The source media files are left where they are, except for a visual that came with a template file (.vzlm): its media was copied into the library folder and that copy is deleted too, which a checkpoint does not bring back (the visual would return without media; import the template file again instead). A visual still being imported has its import cancelled. Refused while a render is running. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Removes visuals from the library. Tracks of compositions and templates that used them are left without a visual: `usedByTemplates` and `usedBySongs` list, for each, the templates and compositions that still point at it. The cached frames and the thumbnail are deleted from disk. The source media files are left where they are, except for a visual that came with a template file (.vzlm): its media was copied into the library folder and that copy is deleted too, which a checkpoint does not bring back (the visual would return without media; import the template file again instead). A visual still being imported has its import cancelled. Refused while a render is running. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1848,7 +1848,7 @@
     {
       "name": "delete_folder",
       "title": "Delete a library folder",
-      "description": "Removes a folder of the visuals library with everything under it: its sub-folders, visuals and saved templates. Returns how many of each were removed, and the collections whose default template was among them (they fall back to the Empty template). On disk it deletes what delete_visual deletes for each visual: the cached frames and thumbnails, and the media that came with template files (.vzlm), which a checkpoint does not bring back. Refused while a render is running. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Removes a folder of the visuals library with everything under it: its sub-folders, visuals and saved templates. Returns how many of each were removed, and the collections whose default template was among them (they fall back to the Empty template). On disk it deletes what delete_visual deletes for each visual: the cached frames and thumbnails, and the media that came with template files (.vzlm), which a checkpoint does not bring back. Refused while a render is running. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1874,7 +1874,7 @@
     {
       "name": "delete_tag",
       "title": "Delete a library tag",
-      "description": "Removes a tag from the library and from every visual, folder and template carrying it; the items themselves stay. Returns how many of each carried it. Nothing is deleted from disk. The \"Built-in\" tag cannot be deleted. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Removes a tag from the library and from every visual, folder and template carrying it; the items themselves stay. Returns how many of each carried it. Nothing is deleted from disk. The \"Built-in\" tag cannot be deleted. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1900,7 +1900,7 @@
     {
       "name": "apply_template",
       "title": "Apply a template to compositions",
-      "description": "REPLACES the whole rack and both node graphs of each composition with the template's: every track, its settings, the audio tracks' setup and all the nodes are lost, on the open composition as on the ones named. It also CLEARS THE UNDO HISTORY of the app, for every composition: nothing done before it can be undone afterwards. Say both to the user and get a clear yes first. Nothing is deleted from disk. Without `songIds` it applies to the composition open in Vizloom. Refused, with nothing changed, when an id is unknown, when a visual the template uses is not ready (still being imported, or failed: see get_template), while a render is running, and when one of the compositions is being analyzed or waits for its analysis. Returns each composition with its number of tracks before and after. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "REPLACES the whole rack and both node graphs of each composition with the template's: every track, its settings, the audio tracks' setup and all the nodes are lost, on the open composition as on the ones named. It also CLEARS THE UNDO HISTORY of the app, for every composition: nothing done before it can be undone afterwards. Say both to the user and get a clear yes first. Nothing is deleted from disk. Without `songIds` it applies to the composition open in Vizloom. Refused, with nothing changed, when an id is unknown, when a visual the template uses is not ready (still being imported, or failed: see get_template), while a render is running, and when one of the compositions is being analyzed or waits for its analysis. Returns each composition with its number of tracks before and after. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1968,7 +1968,7 @@
     {
       "name": "overwrite_template",
       "title": "Save the open composition over a template",
-      "description": "Replaces what a saved template holds (rack, node graphs, audio tracks setup) with those of the composition open in Vizloom. The template keeps its id, name, folder and tags, so the collections using it as their default now get the new content; the compositions it was applied to before are not changed. Nothing is deleted from disk. Built-in templates cannot be overwritten: save a new one with save_song_as_template. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Replaces what a saved template holds (rack, node graphs, audio tracks setup) with those of the composition open in Vizloom. The template keeps its id, name, folder and tags, so the collections using it as their default now get the new content; the compositions it was applied to before are not changed. Nothing is deleted from disk. Built-in templates cannot be overwritten: save a new one with save_song_as_template. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2025,7 +2025,7 @@
     {
       "name": "delete_template",
       "title": "Delete a template",
-      "description": "Removes a saved template from the library. The compositions it was applied to keep their racks: a template is copied when applied. The collections that had it as their default template fall back to the Empty template: the result names them. The visuals it used stay in the library, and nothing is deleted from disk. Built-in templates cannot be deleted. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "description": "Removes a saved template from the library. The compositions it was applied to keep their racks: a template is copied when applied. The collections that had it as their default template fall back to the Empty template: the result names them. The visuals it used stay in the library, and nothing is deleted from disk. Built-in templates cannot be deleted. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5130,9 +5130,9 @@
       }
     },
     {
-      "name": "get_checkpoint",
-      "title": "Get the checkpoint",
-      "description": "The checkpoint restore_checkpoint would go back to: its label, when it was made, the app version, how many compositions it holds and its size. `checkpoint` is null when none was made for this library.",
+      "name": "list_checkpoints",
+      "title": "List the checkpoints",
+      "description": "The checkpoints of this library that restore_checkpoint can go back to, the most recent first, five at most. Each has its id, the description it was made with, when it was made (UTC), the app version, how many compositions it holds and its size. Each holds the library as it was BEFORE what its description says.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5140,7 +5140,7 @@
         "additionalProperties": false
       },
       "annotations": {
-        "title": "Get the checkpoint",
+        "title": "List the checkpoints",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -5149,22 +5149,26 @@
     },
     {
       "name": "create_checkpoint",
-      "title": "Create the checkpoint",
-      "description": "Saves the project, then keeps a copy of the whole library state to go back to: every composition with its rack and node graphs, the visuals library with its folders and tags, the templates and the collections. Call it at the start of each request from the user that will change anything, before the first change, so that restoring brings back the state from before the request. There is only ever one checkpoint: making a new one replaces the previous, so never make one in the middle of a request, only once the work of the previous request is done. It holds no media files: a visual, stem or render deleted from disk is not brought back by it. On a large library it takes a few seconds and tens of megabytes.",
+      "title": "Create a checkpoint",
+      "description": "Saves the project, then keeps a copy of the whole library state to go back to: every composition with its rack and node graphs, the visuals library with its folders and tags, the templates and the collections. Call it at the start of each request from the user that will change anything, before the first change, so that restoring brings back the state from before the request. The last five are kept: one more deletes the oldest, so make one per request, never one per change. It holds no media files: a visual, stem or render deleted from disk is not brought back by it. On a large library it takes a few seconds and tens of megabytes.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
-          "label": {
-            "description": "A few words on what is about to be done, shown when the checkpoint is read",
+          "description": {
             "type": "string",
-            "maxLength": 200
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "What the user asked for and what is about to change, in a sentence. It is how you, another assistant or the user will tell this checkpoint from the others: \"Before assigning templates to the 12 songs of the Psytrance set\", not \"Before changes\""
           }
         },
+        "required": [
+          "description"
+        ],
         "additionalProperties": false
       },
       "annotations": {
-        "title": "Create the checkpoint",
+        "title": "Create a checkpoint",
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
@@ -5173,16 +5177,21 @@
     },
     {
       "name": "restore_checkpoint",
-      "title": "Restore the checkpoint",
-      "description": "Puts the whole library back to the checkpoint: compositions, racks, node graphs, the visuals library, tags, templates and collections. EVERYTHING done since is lost, the user's own edits included, and so is the undo history: say so and get a clear yes before calling it. The open composition is closed. Compositions made since the checkpoint are removed. Files are not brought back: a visual deleted since has its frames prepared again from its source files (`visualsBeingRebuilt`), and one whose source files are gone comes back without them (`visualsWithoutMedia`). Refused while a render, an analysis or a media import is running. Cannot be taken back.",
+      "title": "Restore a checkpoint",
+      "description": "Puts the whole library back to a checkpoint: compositions, racks, node graphs, the visuals library, tags, templates and collections. EVERYTHING done since is lost, the user's own edits included, and so is the undo history: say so, name the checkpoint by its description and time, and get a clear yes before calling it. The other checkpoints stay. The open composition is closed. Compositions made since the checkpoint are removed. Files are not brought back: a visual deleted since has its frames prepared again from its source files (`visualsBeingRebuilt`), and one whose source files are gone comes back without them (`visualsWithoutMedia`). Refused while a render, an analysis or a media import is running. Cannot be taken back.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {},
+        "properties": {
+          "checkpointId": {
+            "description": "From list_checkpoints. The most recent one when left out",
+            "type": "string"
+          }
+        },
         "additionalProperties": false
       },
       "annotations": {
-        "title": "Restore the checkpoint",
+        "title": "Restore a checkpoint",
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,

@@ -67,11 +67,13 @@ The plugin comes with a few commands to start from. Type `/` and pick one, or as
 | `/auto-tag`         | Looks at your visuals and gives them those of your tags that fit                                                                                   |
 | `/nodes-layout`     | Arranges the nodes of the nodes editor you have open, or the one you name, in a tidy layout                                                        |
 
-## Undo and the Checkpoint
+## Undo and Checkpoints
 
 Most of what an assistant changes is one step of the undo history: press **Cmd+Z** (**Ctrl+Z** on Windows) to take it back, as you would with your own edits.
 
-Some changes are out of undo's reach, with or without an assistant: deleting something, applying a template over a rack, saving over a template. So when you ask for something that changes your library, the assistant first makes a **checkpoint**, a copy of your whole library's state that it can bring back if you ask: you can always go back to how things were before your last request. There is one checkpoint at a time. The next request replaces it, once the work on this one is done. Going back to it also undoes whatever you did since, and it doesn't hold media files.
+Some changes are out of undo's reach, with or without an assistant: deleting something, applying a template over a rack, saving over a template. So when you ask for something that changes your library, the assistant first makes a **checkpoint**, a copy of your whole library's state that it can bring back if you ask: you can go back to how things were before that request.
+
+Vizloom keeps the last five checkpoints, each with a description of what was about to change. Ask the assistant to list them, and tell it which one to go back to. Going back also undoes everything done after that checkpoint, your own edits included, and checkpoints don't hold media files.
 
 Your assistant's app will also ask for your permission as it works. How often depends on its own settings.
 

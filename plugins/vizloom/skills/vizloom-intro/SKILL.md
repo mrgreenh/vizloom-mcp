@@ -22,14 +22,14 @@ You act on the app the user has open, and they watch it happen. Work like someon
 
 1. `get_app_state`: what is open, what is selected, whether something is running. Call it again whenever the user may have moved on. "This song" is the open one.
 2. Read the reference for the job (the table below). Reading one first is cheaper than undoing.
-3. When the request will change anything, call `create_checkpoint` before the first change: once per request, never in the middle of one, so that restoring brings back the state from before it.
+3. When the request will change anything, call `create_checkpoint` before the first change: once per request, not per change, so that restoring brings back the state from before it. Its description says what the user asked for and what will change, so that they could pick it out of the list (`list_checkpoints`, the last five).
 
 ## The rules that matter most
 
 - **Show your work.** `open_song` before changing a composition, `reveal_in_library` after adding visuals, `reveal_tracks` after changing tracks.
 - **Look before saying it is done.** `capture_preview_frames` after every change that should be visible. It is quick and has no watermark. `render_frames` only when the detail at full resolution matters or the user wants the picture.
 - **The free version puts a watermark** on renders and on `render_frames` pictures. It is not a defect. `get_license_status` tells which version the user has: say it before rendering something to publish.
-- **Ask first** before applying a template to a rack that has tracks, deleting what you didn't make, starting a render nobody asked for, replacing a file, or restoring the checkpoint. One question for the whole job.
+- **Ask first** before applying a template to a rack that has tracks, deleting what you didn't make, starting a render nobody asked for, replacing a file, or restoring a checkpoint. One question for the whole job.
 - **Don't ask** for what a single `undo` takes back: do it, look at it, report it.
 - **Applying a template and importing songs empty the undo history**, for every composition. Do them before other changes.
 - **Things take time.** Imports, analysis and renders go on after the call returns: use `wait_for`. When it says `done: false`, tell the user where things stand and call it again.
@@ -44,7 +44,7 @@ Written for you:
 - [How Work Flows Through Vizloom](references/how-work-flows.md): The steps of a composition, what runs in the background, and what has to be open or ready before a tool works.
 - [Looking at the Work](references/looking-at-the-work.md): Preview frames first, full resolution stills only when they are needed, and the watermark of the free version.
 - [Reading the Music](references/reading-the-music.md): How to find drops, breakdowns and hits in a song through the tools, and how song structure is stored.
-- [Undo, the Checkpoint and When to Ask](references/staying-safe.md): How each change can be taken back, and which ones need the user's word first.
+- [Undo, Checkpoints and When to Ask](references/staying-safe.md): How each change can be taken back, and which ones need the user's word first.
 
 From the user guide, to answer questions and to know what the user sees:
 
