@@ -6,7 +6,7 @@ The description of every tool that changes something ends with how it is taken b
 | ----------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | `Reversed by: undo`     | `undo`, one step per call                          | Racks, node graphs, beat grid, names of compositions, collections         |
 | `Reversed by:` a tool   | That tool                                          | The visuals library: folders, names, moves, tags, templates saved as new  |
-| `Not undoable`          | `restore_checkpoint`, if a checkpoint was made first | Deletes, applying a template, saving over a template, analyzing again      |
+| `Not undoable`          | `restore_checkpoint`, if a checkpoint was made first | Deletes, applying a template, saving over a template, analyzing again, replacing or relocating media |
 
 ## Undo Is Shared With the User
 
@@ -26,7 +26,7 @@ The history holds the user's edits too, and opening a composition or changing ta
 
 ## Ask First
 
-- Before deleting anything you didn't create yourself in this conversation.
+- Before deleting anything you didn't create yourself in this conversation, or replacing the media of a visual with a file the user didn't name.
 - Before applying a template to a rack that has tracks.
 - Before starting a render nobody asked for, or replacing a video that exists.
 - Before restoring the checkpoint.

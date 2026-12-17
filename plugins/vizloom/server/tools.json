@@ -1695,6 +1695,126 @@
       }
     },
     {
+      "name": "replace_visual_media",
+      "title": "Replace the media of a visual",
+      "description": "Swaps the source file of a visual for another one. The visual stays the same item: it keeps its name, folder, tags and settings, and every composition and template using it shows the new media. The format cannot change: a video takes a video (.mp4, .webm, .mov), a GIF a GIF, an image sequence a folder of numbered images, one of those images, or a single image. Which file to use is the choice of the user: ask when they have not said. For a file that only moved or was renamed use relocate_missing_files, which keeps the visual matching the templates exported before; after this tool they bring in the old media as a visual of its own. Cached frames and thumbnail are replaced, and media that came with a template file (.vzlm) is deleted from the library folder, which a checkpoint does not bring back; other source files are left where they are. The call returns at once: follow the progress with get_visual. If a video or GIF cannot be read, the visual keeps the old one, as `sourceFiles` there shows. Then check that the BPM or beats and the first beat still fit. Refused while the visual is being prepared or a render runs. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "visualId": {
+            "type": "string",
+            "description": "The visual (an id from list_library)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the new file, or of the folder of an image sequence"
+          }
+        },
+        "required": [
+          "visualId",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Replace the media of a visual",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_missing_files",
+      "title": "List missing source files",
+      "description": "The songs and visuals whose files are no longer where the library looks for them, because they were moved, renamed or deleted, or their disk is not connected. Each has the `path` it was last at, and the `id` relocate_missing_files takes (for songs, that of the audio file, which several compositions can share). Show the user what is missing and ask where the files are now: only they know.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Look only for these. Left out: both",
+            "type": "string",
+            "enum": [
+              "songs",
+              "visuals"
+            ]
+          },
+          "limit": {
+            "description": "How many songs, and how many visuals, to list (100 by default). The counts are always whole",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List missing source files",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "relocate_missing_files",
+      "title": "Relocate missing source files",
+      "description": "Points songs and visuals whose files are missing (see list_missing_files) at where the files are now. Ask the user for the place unless they already said it: do not guess it or search the disk for it. Pass either `folder`, to look there for every missing file, or `files`, to give the new path of single items, also when the file was renamed. A file last at /Old/Loops/a.mp4 is found at <folder>/Loops/a.mp4 or <folder>/a.mp4: other sub-folders are not searched, so for files in several places call it once for each. Returns what was relocated, with the path found (check that it is the right one), and what is still missing, with the reason. The frames of relocated visuals are then prepared again: follow the progress with get_visual. To give a visual different media, use replace_visual_media. Refused while a render runs. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "folder": {
+            "description": "Absolute path of the folder to look for the files in",
+            "type": "string"
+          },
+          "itemIds": {
+            "description": "With `folder`: only these items (ids from list_missing_files). Left out: all",
+            "minItems": 1,
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "files": {
+            "description": "The new place of single items, instead of `folder`",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "itemId": {
+                  "type": "string",
+                  "description": "The missing item (an id from list_missing_files)"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Absolute path of its file now, or of the folder of an image sequence"
+                }
+              },
+              "required": [
+                "itemId",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Relocate missing source files",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "delete_visual",
       "title": "Delete visuals",
       "description": "Removes visuals from the library. Tracks of compositions and templates that used them are left without a visual: `usedByTemplates` and `usedBySongs` list, for each, the templates and compositions that still point at it. The cached frames and the thumbnail are deleted from disk. The source media files are left where they are, except for a visual that came with a template file (.vzlm): its media was copied into the library folder and that copy is deleted too, which a checkpoint does not bring back (the visual would return without media; import the template file again instead). A visual still being imported has its import cancelled. Refused while a render is running. Not undoable: only restore_checkpoint brings back what it replaces or deletes, so call create_checkpoint first.",

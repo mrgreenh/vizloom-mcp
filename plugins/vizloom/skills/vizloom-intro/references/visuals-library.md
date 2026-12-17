@@ -17,6 +17,10 @@ Picture: `assets/visuals-library-visuals-library-folders.jpg`. Open it, or show 
 
 > **Note:** You can also drop a single file onto a visual picker in the Rack or in the nodes editors: Vizloom imports it and assigns it to that picker in one go.
 
+### Replacing a Visual's File
+
+To swap the file behind a visual, choose **Reload Cache** from its menu and pick the new one. It has to be of the same kind: a video for a video, a GIF for a GIF, images for an image sequence. The visual keeps its name, folder, tags and settings, and every composition and template that uses it shows the new file.
+
 ## Browsing the Library
 
 The toolbar under the library's header has everything you need to find your way around:

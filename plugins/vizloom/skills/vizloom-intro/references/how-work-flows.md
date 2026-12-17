@@ -28,10 +28,17 @@ Opening is also how the user follows the work. Before changing something, open t
 | Started by                                        | Wait with                           | Until then                                                        |
 | ------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
 | `import_songs`, `analyze_songs`, `reanalyze_songs` | `wait_for` with `what: "analysis"`  | The composition can't be opened past `Analyzed`                   |
-| `import_visuals`, `reload_visual_cache`            | `wait_for` with `what: "visuals"`   | The visual can't be put in a rack, nor a template using it applied |
+| `import_visuals`, `reload_visual_cache`, `replace_visual_media`, `relocate_missing_files` | `wait_for` with `what: "visuals"`   | The visual can't be put in a rack, nor a template using it applied |
 | `render_songs`, `render_frames`                    | `wait_for` with `what: "render"`    | Most changes are refused                                          |
 
 An analysis takes from seconds to minutes a song, a render about as long as the song or longer. Don't hold the user's attention for a whole queue: say how long it may take, and offer to come back to it.
+
+## The Files Are the User's
+
+Vizloom plays songs and visuals from where they are on disk. When they move, or their disk isn't connected, the library still lists them but can't play them.
+
+- **Files that moved or were renamed:** `list_missing_files`, show the user what is missing, and **ask where the files are now**. Then `relocate_missing_files` with the folder or the files they name. Don't guess the place or search their disk. If they already said where, go ahead.
+- **Other media for the same visual:** `replace_visual_media`, with the file the user chose or one you made for this. It changes every composition and template using the visual, so say which ones do (`get_visual` with `includeSongs`). To change one track only, import the file as a new visual and choose it for that track with `set_track_inputs`.
 
 ## Settings Come From the Collection
 

@@ -13,6 +13,8 @@ If you move your audio files or visuals folder on disk, Vizloom will lose track 
 - **Songs** — scans the library for songs whose audio files are no longer at their stored path, and lets you point Vizloom at the new location.
 - **Visuals** — does the same for visuals whose video or image-sequence files have moved.
 
+**Relocate** on a row points that item at the file you pick, also if you renamed it. **Relocate All** asks for a folder and finds every listed file in it. A file that used to be in `Loops/Neon` is found if you pick the folder that now holds `Loops`, `Loops` itself, or `Neon`. Sub-folders with other names aren't searched, so if you split your files over several folders, run it once for each.
+
 ## Maximum Worker Threads
 
 Vizloom does its heavy lifting, such as decoding the frames of your visuals and importing media, on background worker threads. The **Maximum Worker Threads** option in the Application Settings limits how many of them can run at the same time. By default Vizloom uses all the threads your hardware supports except one, which is kept free for a smoother experience; that is also the highest value the setting accepts.
