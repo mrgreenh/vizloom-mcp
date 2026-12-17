@@ -5,7 +5,7 @@ description: Makes the Song Structure of a Vizloom composition match the music, 
 
 # Fine-tune the song structure
 
-Works on the open composition, or the ones the user names, one at a time. Read [reading-the-music](../vizloom/references/reading-the-music.md) first: it says how the structure is stored and how to find sections.
+Works on the open composition, or the ones the user names, one at a time. Read [reading-the-music](../vizloom-intro/references/reading-the-music.md) first: it says how the structure is stored and how to find sections.
 
 1. **Open it** at `Create` with `open_song`, even if nothing turns out to need a change: the user follows along, and the preview needs it. A composition at `Loaded` has to be analyzed first. Ask the user whether the beat grid is right if they have never checked it: everything snaps to it.
 2. **Find the structure tracks.** `list_tracks` with `includeInputs: false`, then again with the ids of the tracks whose type is about the song's structure: "Song Structure" and "Track Structure" in the built-in templates. The user's templates may call them something else: look for an animation track with a keyframes input and others depending on it. If there is none, say so and stop: this rack doesn't use one.

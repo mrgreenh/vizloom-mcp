@@ -70,4 +70,4 @@ Every node and what it does: call `list_node_types`.
 
 ## Other skills of this plugin
 
-`assign-templates` (a first template for each new song), `fine-tune` (the song's structure follows its drops and breakdowns), `visuals-research` (find visuals online and import them), `auto-tag` (tag the library). When the user asks for one of these in their own words, follow that skill.
+`assign-templates` (a first template for each new song), `fine-tune` (the song's structure follows its drops and breakdowns), `visuals-research` (find visuals online and import them), `auto-tag` (tag the library), `nodes-layout` (arrange the nodes of a nodes editor tidily). When the user asks for one of these in their own words, follow that skill.

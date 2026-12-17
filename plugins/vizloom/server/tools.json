@@ -266,7 +266,7 @@
     {
       "name": "list_songs",
       "title": "List compositions",
-      "description": "The compositions (songs) of the library, each with its id, name, collection, BPM, duration, progress status (Loaded, Analyzed, Beat Grid, Create or Rendered: the furthest step it reached), number of tracks in its rack, and whether it is being analyzed, is queued for render or is rendering. Filter by collection or by a search on the name. Results come in pages of `limit` (100 by default, 500 at most): pass `offset` for the next page while `total` is larger than what you have.",
+      "description": "The compositions (songs) of the library, each with its id, name, collection, BPM, duration, progress status (Loaded, Analyzed, Beat Grid, Create or Rendered: the furthest step it reached), and whether it is being analyzed, is queued for render or is rendering. Filter by collection or by a search on the name. Results come in pages of `limit` (100 by default, 500 at most): pass `offset` for the next page while `total` is larger than what you have.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -3486,9 +3486,43 @@
       }
     },
     {
+      "name": "measure_nodes",
+      "title": "Measure the nodes of a graph",
+      "description": "The size of every node of a graph as the nodes editor draws it, for a tidy layout: get_node_graph has no sizes, and they depend on what a node shows. Without `editor`, measures the graph on screen; with it, opens that graph first, for the user to see too. `nodes`: id, type, position (the top left corner), width and height. `edges`: as in get_node_graph, and at each end `y`, the distance of the socket from the top of its node (outputs are on the right side of a node, inputs on the left). `selectedNodeIds`: what the user has selected. `toFile` writes it all to a JSON file instead, and returns its path: use it for a script, and for any graph of more than about 20 nodes. Then give the new positions to move_nodes. Reversed by: undo (one step).",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "editor": {
+            "description": "Left out: the graph on screen",
+            "type": "string",
+            "enum": [
+              "visualization",
+              "animations"
+            ]
+          },
+          "groupId": {
+            "description": "Work inside this nodes group (an id from `groups` in get_node_graph). Left out: the editor's top graph",
+            "type": "string"
+          },
+          "toFile": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Measure the nodes of a graph",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "move_nodes",
       "title": "Move nodes",
-      "description": "Moves nodes on the canvas of a node graph, to lay it out readably: data flows from left to right, so inputs go left of what they feed. Reversed by: undo (one step).",
+      "description": "Moves nodes on the canvas of a node graph, to lay it out readably: data flows from left to right, so inputs go left of what they feed. Move all of them in one call: it is one undo step. For their sizes, see measure_nodes. Reversed by: undo (one step).",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -3539,11 +3573,14 @@
               ],
               "additionalProperties": false
             }
+          },
+          "nodesFile": {
+            "description": "Instead of `nodes`: the absolute path of a JSON file with that same list, e.g. written by a layout script",
+            "type": "string"
           }
         },
         "required": [
-          "editor",
-          "nodes"
+          "editor"
         ],
         "additionalProperties": false
       },

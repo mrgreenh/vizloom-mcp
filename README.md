@@ -31,7 +31,7 @@ The [user guide](https://www.vizloom.com/userguide/ai-assistants) has the rest.
 
 ## What is in it
 
-- **Skills** (`plugins/vizloom/skills`): how Vizloom works, taken from its user guide, and four to start from: `assign-templates`, `fine-tune`, `visuals-research` and `auto-tag`.
+- **Skills** (`plugins/vizloom/skills`): how Vizloom works, taken from its user guide, and five to start from: `assign-templates`, `fine-tune`, `visuals-research`, `auto-tag` and `nodes-layout`.
 - **A bridge** (`plugins/vizloom/server/bridge.mjs`): a small script that passes your assistant's requests to the Vizloom app running on the same computer. It connects to nothing else.
 
 These files are built from Vizloom's source at each release, so changes made here are overwritten. For a problem or an idea, open an issue or write on [Discord](https://discord.gg/X8UyNRsrbN).
