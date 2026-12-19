@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4-alpha",
   "tools": [
     {
       "name": "get_app_state",
@@ -32,6 +32,24 @@
       "annotations": {
         "title": "Get license status",
         "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "open_vizloom",
+      "title": "Open Vizloom",
+      "description": "Opens Vizloom when it is closed, and waits until it answers. Call it when a tool says Vizloom is not reachable. It cannot turn \"AI Assistants\" on: with that setting off, Vizloom opens and the user still has to switch it on. Returns { isOpen: true } once Vizloom answers; the library may still be loading.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open Vizloom",
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
@@ -216,7 +234,7 @@
     {
       "name": "undo",
       "title": "Undo",
-      "description": "Takes back the last steps of Vizloom's undo history, exactly like Cmd+Z: the history is shared with the user, so a step may be theirs. Every tool whose description says \"Reversed by: undo\" adds exactly one step. The history covers the compositions (racks, nodes, beat grid, names, collections) and, like for the user, opening or closing a composition and changing tab; it does not cover the visuals library, tags or templates. Stops early when there is nothing left. Returns how many steps were taken back, how many are left to undo and redo, and what is open afterwards. To go back to where a job started, compare `undoSteps` with what get_app_state returned before it: the user's own steps since are counted too, and the history keeps the last 200 steps, so at 200 the number no longer grows. Reversed by: redo.",
+      "description": "Takes back the last steps of Vizloom's undo history, exactly like Cmd+Z (Ctrl+Z on Windows): the history is shared with the user, so a step may be theirs. Every tool whose description says \"Reversed by: undo\" adds exactly one step. The history covers the compositions (racks, nodes, beat grid, names, collections) and, like for the user, opening or closing a composition and changing tab; it does not cover the visuals library, tags or templates. Stops early when there is nothing left. Returns how many steps were taken back, how many are left to undo and redo, and what is open afterwards. To go back to where a job started, compare `undoSteps` with what get_app_state returned before it: the user's own steps since are counted too, and the history keeps the last 200 steps, so at 200 the number no longer grows. Reversed by: redo.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -241,7 +259,7 @@
     {
       "name": "redo",
       "title": "Redo",
-      "description": "Applies again the steps `undo` took back, like Cmd+Shift+Z. Any new change empties what can be redone. Reversed by: undo.",
+      "description": "Applies again the steps `undo` took back, like Cmd+Shift+Z (Ctrl+Shift+Z on Windows). Any new change empties what can be redone. Reversed by: undo.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -797,8 +815,8 @@
           },
           "color": {
             "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "description": "A color as #rrggbb"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           }
         },
         "required": [
@@ -833,8 +851,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^#[0-9a-fA-F]{6}$",
-                "description": "A color as #rrggbb"
+                "pattern": "^#[0-9a-f]{6}$",
+                "description": "Hex color, e.g. \"#ff8800\""
               },
               {
                 "type": "null"
@@ -1566,8 +1584,8 @@
           },
           "color": {
             "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "description": "A color as #rrggbb"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           }
         },
         "required": [
@@ -1601,8 +1619,8 @@
           },
           "color": {
             "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "description": "A color as #rrggbb"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           }
         },
         "required": [
@@ -1666,7 +1684,7 @@
     {
       "name": "reload_visual_cache",
       "title": "Reload the cache of visuals",
-      "description": "Rebuilds the cached frames and the thumbnail of visuals from their source files, as the first import did. Use it for a visual whose `isCached` is false though nothing is being prepared (`cachingProgress` null), or after its source file changed on disk. The call returns at once: follow the progress with get_visual. Refused, with nothing reloaded, when one of the visuals is still being prepared or has no source files, and while a render is running.",
+      "description": "Rebuilds the cached frames and the thumbnail of visuals from their source files, as the first import did. Use it for a visual whose `isCached` is false though nothing is being prepared (`cachingProgress` null), or after its source file changed on disk. The call returns at once: follow the progress with get_visual. Refused, with nothing reloaded, when one of the visuals is still being prepared or has no source files.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1761,7 +1779,7 @@
     {
       "name": "relocate_missing_files",
       "title": "Relocate missing source files",
-      "description": "Points songs and visuals whose files are missing (see list_missing_files) at where the files are now. Ask the user for the place unless they already said it: do not guess it or search the disk for it. Pass either `folder`, to look there for every missing file, or `files`, to give the new path of single items, also when the file was renamed. A file last at /Old/Loops/a.mp4 is found at <folder>/Loops/a.mp4 or <folder>/a.mp4: other sub-folders are not searched, so for files in several places call it once for each. Returns what was relocated, with the path found (check that it is the right one), and what is still missing, with the reason. The frames of relocated visuals are then prepared again: follow the progress with get_visual. To give a visual different media, use replace_visual_media. Refused while a render runs. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
+      "description": "Points songs and visuals whose files are missing (see list_missing_files) at where the files are now. Ask the user for the place unless they already said it: do not guess it or search the disk for it. Pass either `folder`, to look there for every missing file, or `files`, to give the new path of single items, also when the file was renamed. A file last at /Old/Loops/a.mp4 is found at <folder>/Loops/a.mp4 or <folder>/a.mp4: other sub-folders are not searched, so for files in several places call it once for each. Returns what was relocated, with the path found (check that it is the right one), and what is still missing, with the reason. The frames of relocated visuals are then prepared again: follow the progress with get_visual. To give a visual different media, use replace_visual_media. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1817,7 +1835,7 @@
     {
       "name": "delete_visual",
       "title": "Delete visuals",
-      "description": "Removes visuals from the library. Tracks of compositions and templates that used them are left without a visual: `usedByTemplates` and `usedBySongs` list, for each, the templates and compositions that still point at it. The cached frames and the thumbnail are deleted from disk. The source media files are left where they are, except for a visual that came with a template file (.vzlm): its media was copied into the library folder and that copy is deleted too, which a checkpoint does not bring back (the visual would return without media; import the template file again instead). A visual still being imported has its import cancelled. Refused while a render is running. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
+      "description": "Removes visuals from the library. Tracks of compositions and templates that used them are left without a visual: `usedByTemplates` and `usedBySongs` list, for each, the templates and compositions that still point at it. The cached frames and the thumbnail are deleted from disk. The source media files are left where they are, except for a visual that came with a template file (.vzlm): its media was copied into the library folder and that copy is deleted too, which a checkpoint does not bring back (the visual would return without media; import the template file again instead). A visual still being imported has its import cancelled. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1848,7 +1866,7 @@
     {
       "name": "delete_folder",
       "title": "Delete a library folder",
-      "description": "Removes a folder of the visuals library with everything under it: its sub-folders, visuals and saved templates. Returns how many of each were removed, and the collections whose default template was among them (they fall back to the Empty template). On disk it deletes what delete_visual deletes for each visual: the cached frames and thumbnails, and the media that came with template files (.vzlm), which a checkpoint does not bring back. Refused while a render is running. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
+      "description": "Removes a folder of the visuals library with everything under it: its sub-folders, visuals and saved templates. Returns how many of each were removed, and the collections whose default template was among them (they fall back to the Empty template). On disk it deletes what delete_visual deletes for each visual: the cached frames and thumbnails, and the media that came with template files (.vzlm), which a checkpoint does not bring back. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1900,7 +1918,7 @@
     {
       "name": "apply_template",
       "title": "Apply a template to compositions",
-      "description": "REPLACES the whole rack and both node graphs of each composition with the template's: every track, its settings, the audio tracks' setup and all the nodes are lost, on the open composition as on the ones named. It also CLEARS THE UNDO HISTORY of the app, for every composition: nothing done before it can be undone afterwards. Say both to the user and get a clear yes first. Nothing is deleted from disk. Without `songIds` it applies to the composition open in Vizloom. Refused, with nothing changed, when an id is unknown, when a visual the template uses is not ready (still being imported, or failed: see get_template), while a render is running, and when one of the compositions is being analyzed or waits for its analysis. Returns each composition with its number of tracks before and after. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
+      "description": "REPLACES the whole rack and both node graphs of each composition with the template's: every track, its settings, the audio tracks' setup and all the nodes are lost, on the open composition as on the ones named. It also CLEARS THE UNDO HISTORY of the app, for every composition: nothing done before it can be undone afterwards. Say both to the user and get a clear yes first. Nothing is deleted from disk. Without `songIds` it applies to the composition open in Vizloom. Refused, with nothing changed, when an id is unknown, when a visual the template uses is not ready (still being imported, or failed: see get_template), and when one of the compositions is being analyzed or waits for its analysis. Returns each composition with its number of tracks before and after. Not undoable: only restore_checkpoint takes it back, so call create_checkpoint first. Files deleted from disk are in no checkpoint.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2146,7 +2164,7 @@
     {
       "name": "list_tracks",
       "title": "List the tracks of a rack",
-      "description": "The rack of a composition, top to bottom. Each row is a visual track (draws something), an animation track (computes a curve over time from the music), a text row or a group (`groupId` on a row says which group it is in). Visual tracks are composited bottom to top: the first one listed is drawn over the ones after it. A track comes with its track type and its inputs: for each input the value in effect and whether the track sets it itself (`isOverridden`) or takes the track type's default. Input values: a number; keyframes as a list of times in seconds; `visual` for a visual of the library; `linkedTo` when the input follows an animation track or an audio track of the mixer instead of a fixed number. Animations made for one input of a visual track are listed under it as `childAnimations`. Also returns the mixer's audio tracks (a stem or the whole mix, filtered) and the selected tracks. Pass `includeInputs: false` for the structure alone, or `trackIds` for a few tracks.",
+      "description": "The rack of a composition, top to bottom. Each row is a visual track (draws something), an animation track (computes a curve over time from the music), a text row or a group (`groupId` on a row says which group it is in). Visual tracks are composited bottom to top: the first one listed is drawn over the ones after it. A track comes with its track type and its inputs: for each input the value in effect and whether the track sets it itself (`isOverridden`) or takes the track type's default. Input values: a number; keyframes as a list of times in seconds; for a tempo subdivision a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars; `visual` for a visual of the library; `linkedTo` when the input follows an animation track or an audio track of the mixer instead of a fixed number. Animations made for one input of a visual track are listed under it as `childAnimations`. Also returns the mixer's audio tracks (a stem or the whole mix, filtered) and the selected tracks. Pass `includeInputs: false` for the structure alone, or `trackIds` for a few tracks.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2275,7 +2293,7 @@
                   "type": "null"
                 }
               ],
-              "description": "By the types of the input: \"number\" or \"signal\" a number within its min and max; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length such as \"1/4\", \"1/2\", \"1\" (a bar of four beats), \"4\""
+              "description": "By the types of the input: \"number\" or \"signal\" a number within its min and max; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars"
             },
             "description": "The new values by input id (see the inputs in list_tracks or list_track_types)"
           },
@@ -2845,7 +2863,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "By the types of the input: \"number\" or \"signal\" a number within its min and max; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length such as \"1/4\", \"1/2\", \"1\" (a bar of four beats), \"4\""
+                    "description": "By the types of the input: \"number\" or \"signal\" a number within its min and max; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars"
                   },
                   "description": "The new values by input id (see the inputs in list_tracks or list_track_types)"
                 }
@@ -3011,9 +3029,9 @@
             ]
           },
           "color": {
-            "description": "Hex color, e.g. \"#ff8800\"",
             "type": "string",
-            "pattern": "^#[0-9a-f]{6}$"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           },
           "monitored": {
             "description": "Whether the user hears this track alone instead of the whole mix. One at most: it turns off on the others. Does not change the render",
@@ -3086,9 +3104,9 @@
             ]
           },
           "color": {
-            "description": "Hex color, e.g. \"#ff8800\"",
             "type": "string",
-            "pattern": "^#[0-9a-f]{6}$"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           },
           "monitored": {
             "description": "Whether the user hears this track alone instead of the whole mix. One at most: it turns off on the others. Does not change the render",
@@ -3332,7 +3350,7 @@
                       }
                     ]
                   },
-                  "description": "Values by input id, as in `data` of get_node_graph and `defaultData` of list_node_types. By the types of the input: \"number\" a number; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length such as \"1/4\" or \"1\"; an animation input of a group node a number, or { \"animationId\": id } to follow an animation or audio track of list_tracks (visualization editor only). Settings without a socket go by the name they have in `data` (operator, direction, kernelSize, text, fontSize, envelopeId). The slots of pickAndMergeLayers and the outputs of splitSignal take an object by slot or output id, e.g. { \"opacities\": { \"slot-1\": 0.5 } }. null puts any other value back to its default"
+                  "description": "Values by input id, as in `data` of get_node_graph and `defaultData` of list_node_types. By the types of the input: \"number\" a number; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars; an animation input of a group node a number, or { \"animationId\": id } to follow an animation or audio track of list_tracks (visualization editor only). Settings without a socket go by the name they have in `data` (operator, direction, kernelSize, text, fontSize, envelopeId). The slots of pickAndMergeLayers and the outputs of splitSignal take an object by slot or output id, e.g. { \"opacities\": { \"slot-1\": 0.5 } }. null puts any other value back to its default"
                 },
                 "trackTypeId": {
                   "description": "Only for animationTrackInputs, animationTrackOutput, visualizationTrackInputs and visualizationTrackOutput: a track type of this editor (list_track_types). A track type has one output node at most",
@@ -3656,7 +3674,7 @@
                 }
               ]
             },
-            "description": "Values by input id, as in `data` of get_node_graph and `defaultData` of list_node_types. By the types of the input: \"number\" a number; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length such as \"1/4\" or \"1\"; an animation input of a group node a number, or { \"animationId\": id } to follow an animation or audio track of list_tracks (visualization editor only). Settings without a socket go by the name they have in `data` (operator, direction, kernelSize, text, fontSize, envelopeId). The slots of pickAndMergeLayers and the outputs of splitSignal take an object by slot or output id, e.g. { \"opacities\": { \"slot-1\": 0.5 } }. null puts any other value back to its default"
+            "description": "Values by input id, as in `data` of get_node_graph and `defaultData` of list_node_types. By the types of the input: \"number\" a number; isBoolean true or false; \"number[]\" keyframes as a list of times in seconds; \"layerRef\" a visual id from list_library, or null for none; \"color\" a hex color; \"tempoSubdivisionsEnum\" a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars; an animation input of a group node a number, or { \"animationId\": id } to follow an animation or audio track of list_tracks (visualization editor only). Settings without a socket go by the name they have in `data` (operator, direction, kernelSize, text, fontSize, envelopeId). The slots of pickAndMergeLayers and the outputs of splitSignal take an object by slot or output id, e.g. { \"opacities\": { \"slot-1\": 0.5 } }. null puts any other value back to its default"
           }
         },
         "required": [
@@ -4255,9 +4273,9 @@
             "type": "string"
           },
           "color": {
-            "description": "Hex color, e.g. \"#ff8800\"",
             "type": "string",
-            "pattern": "^#[0-9a-f]{6}$"
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Hex color, e.g. \"#ff8800\""
           },
           "isAvailableToVisuals": {
             "description": "Only for an animation track type: whether the inputs of visual tracks can follow its tracks",
@@ -4483,7 +4501,7 @@
                       "additionalProperties": false
                     }
                   ],
-                  "description": "The value while nothing sets it or feeds it. By kind: a number; checkbox true or false; timePicker a list of times in seconds; tempoSubdivision a note length such as \"1/4\"; color a hex color; layerRef a visual id from list_library, or null; animation a number or, in the visualization editor, { animationId } with an animation or audio track of list_tracks; audioTrack { animationId } with an audio track, or null. adjustmentLayer, animationAdjustmentLayer and visual have none"
+                  "description": "The value while nothing sets it or feeds it. By kind: a number; checkbox true or false; timePicker a list of times in seconds; tempoSubdivision a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars; color a hex color; layerRef a visual id from list_library, or null; animation a number or, in the visualization editor, { animationId } with an animation or audio track of list_tracks; audioTrack { animationId } with an audio track, or null. adjustmentLayer, animationAdjustmentLayer and visual have none"
                 },
                 "min": {
                   "description": "Number and animation sockets only. null: no minimum",
@@ -4634,7 +4652,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "The value while nothing sets it or feeds it. By kind: a number; checkbox true or false; timePicker a list of times in seconds; tempoSubdivision a note length such as \"1/4\"; color a hex color; layerRef a visual id from list_library, or null; animation a number or, in the visualization editor, { animationId } with an animation or audio track of list_tracks; audioTrack { animationId } with an audio track, or null. adjustmentLayer, animationAdjustmentLayer and visual have none"
+            "description": "The value while nothing sets it or feeds it. By kind: a number; checkbox true or false; timePicker a list of times in seconds; tempoSubdivision a note length, counted in bars and not in beats: \"1/4\" is one beat, \"1/2\" two beats, \"1\" a bar of four beats, \"4\" four bars; color a hex color; layerRef a visual id from list_library, or null; animation a number or, in the visualization editor, { animationId } with an animation or audio track of list_tracks; audioTrack { animationId } with an audio track, or null. adjustmentLayer, animationAdjustmentLayer and visual have none"
           },
           "min": {
             "description": "Number and animation sockets only. null: no minimum",
@@ -4875,7 +4893,7 @@
     {
       "name": "capture_preview_frames",
       "title": "Look at the preview",
-      "description": "Pictures of the open composition at given times, as its preview shows them: the way to look at your work after a change. Quick, small, and never watermarked. Prefer it to render_frames, which is slower and for when the detail of the full resolution matters. Needs the composition open at Create. Playback pauses while the pictures are taken, then goes back to where it was. To judge an animation, take a few frames close to each other.",
+      "description": "Pictures of the open composition at given times, as its preview shows them: the way to look at your work after a change. Quick, small, and never watermarked. Prefer it to render_frames, which is slower and for when the detail of the full resolution matters. Needs the composition open at Create. It goes to each time itself and waits for the visuals there to load, so no seek or wait is needed first. Playback pauses while the pictures are taken, then goes back to where it was. To judge an animation, take a few frames close to each other.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -4907,7 +4925,7 @@
     {
       "name": "render_frames",
       "title": "Render still frames",
-      "description": "Writes frames of a composition as full resolution PNG files (1920×1080), exactly as a render of the video has them, and returns their paths. Use capture_preview_frames to look at your work: this one is for when the detail matters or the user wants the pictures. It shows the rendering dialog meanwhile. On the free version of Vizloom the pictures carry the watermark, as any render does (`watermarked`, and get_license_status): it is not part of the composition. When the pictures take longer than a call can last, it returns `done: false`: call wait_for with \"render\". The files go to a temporary folder: copy the ones worth keeping.",
+      "description": "Writes frames of a composition as full resolution PNG files (1920×1080), exactly as a render of the video has them, and returns their paths. Use capture_preview_frames to look at your work: this one is for when the detail matters or the user wants the pictures. It shows the rendering dialog meanwhile, and the other tools wait as for any render. On the free version of Vizloom the pictures carry the watermark, as any render does (`watermarked`, and get_license_status): it is not part of the composition. When the pictures take longer than a call can last, it returns `done: false`: call wait_for with \"render\". The files go to a temporary folder: copy the ones worth keeping.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5001,7 +5019,7 @@
     {
       "name": "render_songs",
       "title": "Render compositions",
-      "description": "Renders compositions to video files, one after the other, and returns as soon as it starts. A render takes about as long as the song or longer, and the user cannot use Vizloom meanwhile: ask before starting one they did not ask for. Each composition has to have reached Create and to have a renders destination (see `render` in get_song). Refused when a video is already there, unless `overwrite` is true: ask the user first. On the free version of Vizloom the videos carry a watermark (`watermarked`). Follow it with wait_for or get_render_status. To check how something looks, capture_preview_frames is enough. Cannot be taken back.",
+      "description": "Renders compositions to video files, one after the other, and returns as soon as it starts. A render takes about as long as the song or longer, and the user cannot use Vizloom meanwhile: ask before starting one they did not ask for. Neither can you: until it ends, every tool is refused but get_app_state, get_render_status, wait_for and cancel_render. Each composition has to have reached Create and to have a renders destination (see `render` in get_song). Refused when a video is already there, unless `overwrite` is true: ask the user first. On the free version of Vizloom the videos carry a watermark (`watermarked`). Follow it with wait_for or get_render_status. To check how something looks, capture_preview_frames is enough. Cannot be taken back.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5178,7 +5196,7 @@
     {
       "name": "restore_checkpoint",
       "title": "Restore a checkpoint",
-      "description": "Puts the whole library back to a checkpoint: compositions, racks, node graphs, the visuals library, tags, templates and collections. EVERYTHING done since is lost, the user's own edits included, and so is the undo history: say so, name the checkpoint by its description and time, and get a clear yes before calling it. The other checkpoints stay. The open composition is closed. Compositions made since the checkpoint are removed. Files are not brought back: a visual deleted since has its frames prepared again from its source files (`visualsBeingRebuilt`), and one whose source files are gone comes back without them (`visualsWithoutMedia`). Refused while a render, an analysis or a media import is running. Cannot be taken back.",
+      "description": "Puts the whole library back to a checkpoint: compositions, racks, node graphs, the visuals library, tags, templates and collections. EVERYTHING done since is lost, the user's own edits included, and so is the undo history: say so, name the checkpoint by its description and time, and get a clear yes before calling it. The other checkpoints stay. The open composition is closed. Compositions made since the checkpoint are removed. Files are not brought back: a visual deleted since has its frames prepared again from its source files (`visualsBeingRebuilt`), and one whose source files are gone comes back without them (`visualsWithoutMedia`). Refused while a render, an analysis or a media import is running. If the checkpoint turns out to be damaged, the library is put back as it was, and the error says so. Cannot be taken back.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5195,6 +5213,32 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "switch_library",
+      "title": "Open another Vizloom library",
+      "description": "Closes the library Vizloom has open and opens the one in another folder, as changing the Library Location in the settings does: other compositions, visuals, templates and collections. Vizloom keeps opening that library from then on. The open one is saved first, and the undo history is emptied. Checkpoints belong to a library: list_checkpoints lists those of the new one. Only opens a folder that holds a library already (its vizloom.sqlite file): a new library is for the user to make, in the settings. Refused while an analysis or a media import runs. Only when the user asks for another library. Returns `previousLibraryLocation`, to go back to. Reversed by: switch_library.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "libraryLocation": {
+            "type": "string",
+            "description": "The absolute path of the library folder (`libraryLocation` of get_app_state is the open one)"
+          }
+        },
+        "required": [
+          "libraryLocation"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open another Vizloom library",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false
       }
     }

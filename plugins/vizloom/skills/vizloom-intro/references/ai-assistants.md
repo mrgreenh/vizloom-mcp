@@ -17,21 +17,27 @@ Open **Settings** (the gear at the top right) and switch on **AI Assistants**. I
 
 Picture: `assets/ai-assistants-settings-switch.jpg`. Open it, or show it, when the user can't find the AI Assistants switch, or asks how to tell that the plugin works. (The AI Assistants switch in the Settings dialog, turned on, with a note saying that Claude Code connected last)
 
-While it is on, assistants running on this computer can reach Vizloom. Nothing is reachable from the internet or from other devices on your network. Vizloom has to be open for an assistant to work in it.
+While it is on, assistants running on this computer can reach Vizloom. Nothing is reachable from the internet or from other devices on your network. An assistant works in Vizloom while it is open, and can open it for you when it is closed.
 
 ## Step 2: Install the Plugin
 
-The plugin teaches your assistant how Vizloom works and connects the two. It is the same plugin for every app, from [github.com/mrgreenh/vizloom-mcp](https://github.com/mrgreenh/vizloom-mcp).
+The plugin teaches your assistant how Vizloom works and connects the two. It is the same plugin for every app.
 
-It needs **Node.js**, a free program it uses to reach Vizloom. If you don't have it, install the version marked **LTS** from [nodejs.org](https://nodejs.org), then restart your assistant's app.
+The quickest way is to ask the assistant itself. Paste this in a new conversation:
 
-### Claude Desktop App (Cowork)
+```
+Install the Vizloom plugin from https://github.com/mrgreenh/vizloom-mcp (the plugin is named vizloom). If you can't do that yourself, give me the steps for this app.
+```
 
-1. Open the **Plugins** page. If the sidebar shows **Customize** instead, open that first.
-2. Choose **Add**, then **Add marketplace**, and enter `mrgreenh/vizloom-mcp`.
-3. Select **Vizloom** in the list, then **Add**.
+Or follow the steps for your app.
 
-Start a new Cowork task for it to load. The task has to run **on your computer**: one that runs in the cloud can't reach Vizloom.
+### Claude and ChatGPT Desktop Apps
+
+1. Download [vizloom-plugin.zip](https://github.com/mrgreenh/vizloom-mcp/releases/latest/download/vizloom-plugin.zip).
+2. In the app, open the **Plugins** page. In Claude, if the sidebar shows **Customize** instead, open that first.
+3. Choose **Add**, then **Upload plugin**, and pick the file you downloaded.
+
+Then start a new conversation for it to load. In Claude, use a Cowork task that runs **on your computer**: one that runs in the cloud can't reach Vizloom.
 
 ### Claude Code
 
@@ -40,9 +46,9 @@ Start a new Cowork task for it to load. The task has to run **on your computer**
 /plugin install vizloom@vizloom
 ```
 
-### Codex and the ChatGPT Desktop App
+### Codex
 
-In a terminal, with the Codex command line installed:
+In a terminal:
 
 ```
 codex plugin marketplace add mrgreenh/vizloom-mcp
@@ -82,3 +88,10 @@ Your assistant's app will also ask for your permission as it works. How often de
 - Assistants make mistakes. Look at the preview before you render.
 - An assistant that looks at your visuals or at the preview sends those pictures to the company that runs it, like anything else you show it.
 - On the free version of Vizloom, the videos and full resolution pictures an assistant makes carry the watermark, as yours do.
+
+## Troubleshooting
+
+Ask your assistant first: the plugin tells it how to find out what is wrong.
+
+- **The assistant has no Vizloom tools.** The plugin needs **Node.js**, a free program it uses to reach Vizloom. Install the version marked **LTS** from [nodejs.org](https://nodejs.org), then quit and reopen your assistant's app.
+- **The assistant says Vizloom is not reachable.** Open Vizloom, and check that **AI Assistants** is on in **Settings**: an assistant can open Vizloom, but not turn that on.

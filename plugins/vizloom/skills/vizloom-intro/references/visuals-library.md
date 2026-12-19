@@ -31,7 +31,7 @@ The toolbar under the library's header has everything you need to find your way 
 
 Picture: `assets/visuals-library-visuals-library-flat-view.jpg`. Open it, or show it, when the user asks what the flat view shows, or how to tell visuals from templates in it. (The flat view of the Visuals Library filtered by a tag, listing visuals and templates with their folder paths. The flat view, filtered by a tag. Each tile shows the folder it lives in; templates show a mosaic of the visuals they use.)
 
-Each tile is color-coded by type. Folder tiles show what's inside them: hover one and use its arrows to flip through its visuals, templates and sub-folders, and the one you stop on becomes the folder's thumbnail.
+Each tile is color-coded by type. A GIF's tile shows a still frame, and plays while the pointer is on it. Folder tiles show what's inside them: hover one and use its arrows to flip through its visuals, templates and sub-folders, and the one you stop on becomes the folder's thumbnail.
 
 The button in the library's header hides or shows the tree view. The up-arrow next to the folder path opens the parent folder, as does `Cmd + ↑` on macOS or `Alt + ↑` on Windows.
 

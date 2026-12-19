@@ -33,4 +33,4 @@ Without a license, every **render and full resolution still** carries a Vizloom 
 
 ## Rendering
 
-A render takes about as long as the song, and the user can't use Vizloom meanwhile. Start one only when asked to, after the preview looks right.
+A render takes about as long as the song, and neither the user nor you can use Vizloom meanwhile: until it ends, the tools only say where it is, wait for it or cancel it. Start one only when asked to, after the preview looks right.

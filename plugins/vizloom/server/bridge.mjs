@@ -8,8 +8,10 @@
 //
 // When Vizloom is closed, or the setting is off, the script keeps answering: it lists the
 // tools from the copy shipped next to it, and answers a call with what to do about it.
+// One tool is its own: open_vizloom, which starts the app.
 // No dependencies: Node 18 or later.
-import { readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -17,9 +19,12 @@ import { fileURLToPath } from 'node:url'
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const CONNECTION_FILE_NAME = 'agent-connection.json'
+const OPEN_TOOL = 'open_vizloom'
+const OPEN_TIMEOUT_MS = 30_000
+const TURN_ON = 'turn on "AI Assistants" in its settings (the gear button at the top right)'
 const NOT_REACHABLE =
-  'Vizloom is not reachable. Ask the user to open Vizloom and turn on "AI Assistants" in its ' +
-  'settings (the gear button at the top right), then call the tool again.'
+  `Vizloom is not reachable. Call ${OPEN_TOOL}, or ask the user to open Vizloom and ${TURN_ON}, ` +
+  'then call the tool again.'
 const INSTRUCTIONS =
   'Tools for Vizloom, the desktop app that makes music videos from songs and loops. They act on ' +
   'the app the user has open, who sees every change. Read the "vizloom-intro" skill before the first ' +
@@ -51,6 +56,39 @@ function readConnection() {
   } catch {
     return null
   }
+}
+
+/** Whether the user turned "AI Assistants" on, from the file Vizloom keeps its settings in */
+function isAssistantsSettingOn() {
+  try {
+    const settings = readFileSync(join(userDataDir(), 'userSettings.json'), 'utf-8')
+    return JSON.parse(settings).aiAssistantsEnabled === true
+  } catch {
+    return false
+  }
+}
+
+/** Starts the app (brings it to the front when it runs). False when it isn't found. */
+function launchApp() {
+  if (process.platform === 'darwin') {
+    // By its id, so wherever it is installed
+    return new Promise((resolve) =>
+      spawn('open', ['-b', 'com.vizloom.vizloom'], { stdio: 'ignore' })
+        .on('error', () => resolve(false))
+        .on('close', (code) => resolve(code === 0))
+    )
+  }
+  if (process.platform === 'win32') {
+    // Where the installer puts it
+    const localAppData = process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+    const app = join(localAppData, 'Programs', 'Vizloom', 'Vizloom.exe')
+    if (!existsSync(app)) return false
+    spawn(app, { detached: true, stdio: 'ignore' })
+      .on('error', () => {})
+      .unref()
+    return true
+  }
+  return false
 }
 
 let protocolVersion = SUPPORTED_PROTOCOL_VERSIONS[0]
@@ -137,6 +175,36 @@ async function forward(message, isRetry = false) {
 }
 
 const result = (id, value) => ({ jsonrpc: '2.0', id, result: value })
+const toolError = (id, text) => result(id, { content: [{ type: 'text', text }], isError: true })
+
+/** Answers a call of open_vizloom: the app's own answer when it runs, else starts it and waits */
+async function openVizloom(message) {
+  const whenOpen = await forward(message)
+  if (whenOpen) return whenOpen
+  if (!(await launchApp())) {
+    return toolError(
+      message.id,
+      'Vizloom could not be started from here. Ask the user to open it, or to install it from ' +
+        "https://www.vizloom.com/download if they don't have it yet, then call the tool again."
+    )
+  }
+  if (!isAssistantsSettingOn()) {
+    return toolError(
+      message.id,
+      `Vizloom is opening, but it can't be reached yet: ask the user to ${TURN_ON}, then call the tool again.`
+    )
+  }
+  const deadline = Date.now() + OPEN_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    const whenStarted = await forward(message)
+    if (whenStarted) return whenStarted
+  }
+  return toolError(
+    message.id,
+    'Vizloom was started but does not answer yet. Give it a moment, then call the tool again.'
+  )
+}
 
 async function answer(message) {
   const { id, method, params } = message
@@ -161,10 +229,8 @@ async function answer(message) {
       return list?.result ? list : result(id, { tools: bundled.tools })
     }
     case 'tools/call':
-      return (
-        (await forward(message)) ??
-        result(id, { content: [{ type: 'text', text: NOT_REACHABLE }], isError: true })
-      )
+      if (params?.name === OPEN_TOOL) return openVizloom(message)
+      return (await forward(message)) ?? toolError(id, NOT_REACHABLE)
     default:
       return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } }
   }

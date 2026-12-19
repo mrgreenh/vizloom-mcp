@@ -11,7 +11,11 @@ Ask in your own words ("the breakdown at 2:30 starts too early", "tag my new loo
 
 ## Install
 
+**Claude and ChatGPT desktop apps:** download [vizloom-plugin.zip](https://github.com/mrgreenh/vizloom-mcp/releases/latest/download/vizloom-plugin.zip), then upload it in the app's **Plugins** page (**Add**, then **Upload plugin**).
+
+<!-- From the app's marketplace, for when the plugin is listed there.
 **Claude desktop app (Cowork):** in **Plugins**, choose **Add**, then **Add marketplace**, and enter `mrgreenh/vizloom-mcp`. Select **Vizloom**, then **Add**.
+-->
 
 **Claude Code:**
 
@@ -20,7 +24,7 @@ Ask in your own words ("the breakdown at 2:30 starts too early", "tag my new loo
 /plugin install vizloom@vizloom
 ```
 
-**Codex and the ChatGPT desktop app,** in a terminal:
+**Codex,** in a terminal:
 
 ```
 codex plugin marketplace add mrgreenh/vizloom-mcp

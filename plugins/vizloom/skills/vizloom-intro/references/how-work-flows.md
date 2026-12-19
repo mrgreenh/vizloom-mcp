@@ -29,7 +29,9 @@ Opening is also how the user follows the work. Before changing something, open t
 | ------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
 | `import_songs`, `analyze_songs`, `reanalyze_songs` | `wait_for` with `what: "analysis"`  | The composition can't be opened past `Analyzed`                   |
 | `import_visuals`, `reload_visual_cache`, `replace_visual_media`, `relocate_missing_files` | `wait_for` with `what: "visuals"`   | The visual can't be put in a rack, nor a template using it applied |
-| `render_songs`, `render_frames`                    | `wait_for` with `what: "render"`    | Most changes are refused                                          |
+| `render_songs`, `render_frames`                    | `wait_for` with `what: "render"`    | Every tool is refused but the four below                           |
+
+During a render the user can do nothing in Vizloom but cancel it, and the same goes for you: only `get_app_state`, `get_render_status`, `wait_for` and `cancel_render` answer, and every other tool is refused with a message naming the render. Wait for it, and cancel it only when the user asks.
 
 An analysis takes from seconds to minutes a song, a render about as long as the song or longer. Don't hold the user's attention for a whole queue: say how long it may take, and offer to come back to it.
 

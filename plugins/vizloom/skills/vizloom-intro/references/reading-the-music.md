@@ -17,6 +17,22 @@ For anything finer, `get_song_audio` gives the paths of the audio file and its s
 
 Music changes on bar lines. `get_song` gives the BPM and `offsetSeconds`, where the first beat falls: from there a beat lasts `60 / bpm` seconds and a bar four beats. Sections nearly always last a multiple of 8 bars. A drop you measured at 61.3 s, in a song where a bar starts at 61.1 s, is at 61.1 s.
 
+## Note Lengths Count Bars
+
+An input that takes a tempo subdivision (type `tempoSubdivisionsEnum`, such as the scenes resolution of Song Structure) holds a **note length: a fraction of a bar, not a number of beats**.
+
+| Value               | Lasts                |
+| ------------------- | -------------------- |
+| `1/16`              | A quarter of a beat  |
+| `1/12`              | A third of a beat    |
+| `1/8`               | Half a beat          |
+| `1/4`               | One beat             |
+| `1/2`               | Two beats            |
+| `1`                 | One bar (four beats) |
+| `2`, `4`, `8`, `16` | That many bars       |
+
+So `1` is a bar, not a beat, and "every 8 beats" is `2`. Go by the input's type and not by its name: some inputs are called "(Beats)" and still take these values.
+
 ## Song Structure
 
 Most templates have a **Song Structure** track at the top of the rack. Up means the groove is playing, down means a breakdown. The tracks below follow it: percussion visuals fade out while it is down.

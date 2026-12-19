@@ -6,6 +6,8 @@ Everything you import into Vizloom — songs, visuals, templates and collections
 
 You can change the library's database location from Settings. This lets you point Vizloom at different databases, each with its own visuals library, templates and songs collections — for example a dedicated library for live gigs on an external SSD, and a separate one for experiments on your laptop.
 
+Vizloom saves the library that is open before it switches. Picking a folder with no library in it makes a new, empty one there.
+
 ## Relocate Missing Files
 
 If you move your audio files or visuals folder on disk, Vizloom will lose track of them. The **Relocate Missing Files** controls in Settings repair those broken references in one pass instead of fixing them song by song. There are two separate flows:

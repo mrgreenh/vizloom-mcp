@@ -25,6 +25,7 @@ The history holds the user's edits too, and opening a composition or changing ta
 - **Describe it so that anyone can pick it out of a list**, the user included: what they asked for and what is about to change, with names and numbers. "Before assigning templates to the 12 songs of the Psytrance set", not "Before changes".
 - `list_checkpoints` gives them with their descriptions and times, the most recent first. Each one holds the library as it was **before** what its description says: to take a request back, restore the checkpoint made for it. If more than one could be meant, show the user the list and ask. Times are in UTC: give them in the user's own time.
 - Restoring takes **everything** done since back, later requests and the user's own edits included. Say so, and get a clear yes.
+- **Checkpoints belong to the library that is open.** After `switch_library` the list is the other library's, and no restore takes the switch back: call `switch_library` again with the folder it gave as `previousLibraryLocation`. The switch empties the undo history too.
 - The undo history is empty after a restore. If the user may want today's state again, make a checkpoint of it first, unless there are five and the one to restore is the oldest: it would be deleted.
 - It has no media in it. Stems and frames are made again from the source files, if those are still there. Media that came with a template file (.vzlm) is deleted along with its visual, so after a restore that template file has to be imported again: say so before deleting or replacing such a visual.
 
@@ -34,6 +35,7 @@ The history holds the user's edits too, and opening a composition or changing ta
 - Before applying a template to a rack that has tracks.
 - Before starting a render nobody asked for, or replacing a video that exists.
 - Before restoring a checkpoint.
+- Before switching to another library with `switch_library`, unless the user asked for that library.
 
 One question for the whole job is better than one per song: list what will change, and wait.
 
