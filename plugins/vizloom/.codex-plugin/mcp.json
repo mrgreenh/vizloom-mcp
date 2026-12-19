@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "vizloom": {
+      "command": "node",
+      "args": [
+        "./server/bridge.mjs"
+      ],
+      "cwd": "."
+    }
+  }
+}
