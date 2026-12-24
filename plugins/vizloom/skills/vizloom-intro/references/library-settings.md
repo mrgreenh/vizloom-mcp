@@ -17,9 +17,11 @@ If you move your audio files or visuals folder on disk, Vizloom will lose track 
 
 **Relocate** on a row points that item at the file you pick, also if you renamed it. **Relocate All** asks for a folder and finds every listed file in it. A file that used to be in `Loops/Neon` is found if you pick the folder that now holds `Loops`, `Loops` itself, or `Neon`. Sub-folders with other names aren't searched, so if you split your files over several folders, run it once for each.
 
+The [AI agent](ai-assistants.md) can also help with relocating missing files and mostly automate this task.
+
 ## Audio Output
 
-By default Vizloom plays songs and the metronome through the same output as the rest of your computer. Use **Audio Output** to send them to another device instead, such as an audio interface or a DJ controller's headphone out. The rest of your computer's sound stays where it is.
+By default Vizloom plays songs and the metronome through the same output as the rest of your computer. Use **Audio Output** to send them to another device instead.
 
 Picture: `assets/library-settings-audio-output.jpg`. Open it, or show it, when the user can't find the Audio Output setting. (The Audio Output menu in the Settings dialog, set to the system default)
 
