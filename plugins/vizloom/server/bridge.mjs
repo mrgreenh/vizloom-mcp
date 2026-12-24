@@ -120,10 +120,23 @@ function eventStreamMessages(text) {
     })
 }
 
+/** The error for a request the app got, or may have got, without a usable answer */
+const noAnswer = (id, why) => ({
+  jsonrpc: '2.0',
+  id,
+  error: {
+    code: -32000,
+    message:
+      `Vizloom did not answer the request (${why}). ` +
+      'It may have been carried out: look at the state of the app before trying again. If this ' +
+      'goes on, ask the user to restart Vizloom.'
+  }
+})
+
 /**
  * Sends one request to the app and returns its response message, or null when the app
  * can't be reached (closed, the setting off, or a file left by a session that crashed). An
- * answer that isn't one to the request becomes an error saying so.
+ * answer that isn't one to the request, or that never came, becomes an error saying so.
  */
 async function forward(message, isRetry = false) {
   const connection = readConnection()
@@ -142,8 +155,10 @@ async function forward(message, isRetry = false) {
       },
       body: JSON.stringify(message)
     })
-  } catch {
-    return null
+  } catch (error) {
+    // No connection was made, so the app never got the request
+    if (error.cause?.syscall === 'connect') return null
+    return noAnswer(message.id, 'the connection was lost')
   }
   // A token from before the app restarted, or the switch was turned off and on during the
   // call: by now the file may hold the new one
@@ -161,17 +176,7 @@ async function forward(message, isRetry = false) {
   if (own) return own
   // What the server refuses before reading the request's id comes without one
   const reason = messages.find((answer) => answer?.error?.message)?.error.message
-  return {
-    jsonrpc: '2.0',
-    id: message.id,
-    error: {
-      code: -32000,
-      message:
-        `Vizloom did not answer the request (HTTP ${response.status}${reason ? `: ${reason}` : ''}). ` +
-        'It may have been carried out: look at the state of the app before trying again. If this ' +
-        'goes on, ask the user to restart Vizloom.'
-    }
-  }
+  return noAnswer(message.id, `HTTP ${response.status}${reason ? `: ${reason}` : ''}`)
 }
 
 const result = (id, value) => ({ jsonrpc: '2.0', id, result: value })

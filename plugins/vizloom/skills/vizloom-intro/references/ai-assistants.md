@@ -69,7 +69,7 @@ The plugin comes with a few commands to start from. Type `/` and pick one, or as
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/assign-templates` | Gives a random template to each song of the collection you are viewing that you haven't started working on. It asks before replacing a rack that already has tracks |
 | `/fine-tune`        | Finds the drops and breakdowns of a song, and corrects its Song Structure where it doesn't match them                                              |
-| `/visuals-research` | Asks what you are looking for, finds free images and videos online, and adds them to a new folder of your library, with a list of who to credit    |
+| `/visuals-research` | Asks what you are looking for, finds free images and videos online, and adds them to a new folder of your library.   |
 | `/auto-tag`         | Looks at your visuals and gives them those of your tags that fit                                                                                   |
 | `/nodes-layout`     | Arranges the nodes of the nodes editor you have open, or the one you name, in a tidy layout                                                        |
 
