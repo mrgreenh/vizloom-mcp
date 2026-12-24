@@ -93,5 +93,5 @@ Your assistant's app will also ask for your permission as it works. How often de
 
 Ask your assistant first: the plugin tells it how to find out what is wrong.
 
-- **The assistant has no Vizloom tools.** The plugin needs **Node.js**, a free program it uses to reach Vizloom. Install the version marked **LTS** from [nodejs.org](https://nodejs.org), then quit and reopen your assistant's app.
+- **The assistant has no Vizloom tools.** The plugin needs **Node.js**, a free program it uses to reach Vizloom. Install the version marked **LTS** from [nodejs.org](https://nodejs.org), then quit and reopen your assistant's app and try again.
 - **The assistant says Vizloom is not reachable.** Open Vizloom, and check that **AI Assistants** is on in **Settings**: an assistant can open Vizloom, but not turn that on.
