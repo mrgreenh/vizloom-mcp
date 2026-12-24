@@ -1,0 +1,20 @@
+{
+  "name": "vizloom",
+  "interface": {
+    "displayName": "Vizloom"
+  },
+  "plugins": [
+    {
+      "name": "vizloom",
+      "source": {
+        "source": "local",
+        "path": "./plugins/vizloom"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}
